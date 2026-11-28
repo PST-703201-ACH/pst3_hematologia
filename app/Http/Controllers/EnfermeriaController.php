@@ -40,12 +40,21 @@ class EnfermeriaController extends Controller
             });
         }
 
-        if ($request->filled('status')) {
-            $status = $request->input('status');
-            $query->where('status', $status);
+        if ($request->input('usuario')) {
+            $usuario = $request->input('usuario');
         }
 
-        return response()->json($query->get());
+        // Guardar para auditar
+        $aud = new Auditoria;
+        $aud->descripcion = 'Ingreso al listado de jornadas de enfermera pendientes';
+        $aud->modulo = 'Jornadas';
+        $aud->id_usuario = $usuario;
+        $aud->accion = "Listado";
+
+        if ($aud->save()) {
+            return response()->json($query->get());
+        }
+
     }
 
     public function precargarTrat($id){

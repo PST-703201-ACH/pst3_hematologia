@@ -1,37 +1,30 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const selectStatus = document.querySelector('select[name="busqueda_status"]');
     const inputBusqueda = document.querySelector('input[name="busqueda_pac"]');
     const btnLimpiar = document.getElementById('btnLimpiar_jor');
 
     function buscarCombinado() {
         const paciente = inputBusqueda ? inputBusqueda.value.trim() : '';
-        const status = selectStatus ? selectStatus.value : '';
 
         if (btnLimpiar) {
-            if (paciente.length > 0 || status !== '') {
+            if (paciente.length > 0) {
                 btnLimpiar.classList.remove('d-none');
             } else {
                 btnLimpiar.classList.add('d-none');
             }
         }
 
-        listarJornada(paciente, status); 
+        listarJornada(paciente); 
     }
 
     if (inputBusqueda) {
         inputBusqueda.addEventListener('input', buscarCombinado);
     }
 
-    if (selectStatus) {
-        selectStatus.addEventListener('change', buscarCombinado);
-    }
-
     if (btnLimpiar) {
         btnLimpiar.addEventListener('click', function() {
             if (inputBusqueda) inputBusqueda.value = '';
-            if (selectStatus) selectStatus.value = '';
             this.classList.add('d-none');
-            listarJornada('', '');
+            listarJornada('');
         });
     }
 
@@ -41,8 +34,11 @@ document.addEventListener('DOMContentLoaded', () => {
 let paginaActualJor = 1;
 const elementosPorPaginaJor = 5; 
 
-async function listarJornada(paciente = '', status = '') {
+async function listarJornada(paciente = '', usuario) {
     try {
+
+        usuario = document.getElementById('usuario').textContent;
+
         paginaActualJor = 1;
 
         let parametros = [];
@@ -50,9 +46,9 @@ async function listarJornada(paciente = '', status = '') {
         if (paciente) {
             parametros.push(`busqueda=${encodeURIComponent(paciente)}`);
         }
-        
-        if (status !== '') {
-            parametros.push(`status=${encodeURIComponent(status)}`);
+
+        if (usuario) {
+            parametros.push(`usuario=${encodeURIComponent(usuario)}`);
         }
 
         const url = parametros.length > 0 ? `/enf/obtener-jornada?${parametros.join('&')}` : '/enf/obtener-jornada';
@@ -88,7 +84,6 @@ async function listarJornada(paciente = '', status = '') {
                     <tr>
                         <td>${id++}</td>
                         <td>${paciente} / H.C: ${hc}</td>
-                        <td>${status}</td>
                         <td><button type="button" onclick="intercambiarVista('seccion-registrar-obs'); precargarDatosTrat(this);" class="btn btn-sm btn-warning" data-id="${jor.tratamiento_id}">
                                 <i class="fas fa-notes-medical"></i> Registrar
                             </button>

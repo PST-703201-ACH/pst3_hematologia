@@ -35,8 +35,7 @@
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>Paciente / H.C.</th>
-                        <th>Status</th>
+                        <th>Paciente / H.C.</th>    
                         <th>Acción</th>
                     </tr>
                 </thead>
