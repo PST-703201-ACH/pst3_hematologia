@@ -76,7 +76,7 @@ class EnfermeriaController extends Controller
     public function registrarObs(Request $request) {
         $errores = [];
 
-        if ($request->graObsReg === '') {
+        if (empty($request->graObsReg)) {
             $errores['graObsReg'] = "Seleccione un tipo de gravedad de caso";
         }
 

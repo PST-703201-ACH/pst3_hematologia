@@ -32,15 +32,12 @@ class ConsultaController extends Controller
                         ->orWhereHas('persona', function ($persona) use ($busqueda) {
                             $persona->where('nombres', 'like', "%{$busqueda}%")
                                 ->orWhere('apellidos', 'like', "%{$busqueda}%")
-                                ->orWhereRaw("CONCAT(nombres, ' ', apellidos) ILIKE ?", ["%{$busqueda}%"])
-                                ->orWhere('cedula', 'like', "%{$busqueda}%")
-                                ->orWhereRaw('fecha_hora::text ILIKE ?', ["%{$busqueda}%"]);
+                                ->orWhereRaw("CONCAT(nombres, ' ', apellidos) ILIKE ?", ["%{$busqueda}%"]);
                         });
                 })->orWhereHas('cita', function ($cita) use ($busqueda) {
                     $cita->where('numero_hc', 'like', "%{$busqueda}%")
                         ->orWhere('nombres_paciente', 'like', "%{$busqueda}%")
-                        ->orWhere('apellidos_paciente', 'like', "%{$busqueda}%")
-                        ->orWhereRaw('fecha_hora::text ILIKE ?', ["%{$busqueda}%"]);
+                        ->orWhere('apellidos_paciente', 'like', "%{$busqueda}%");
                 });
             });
         }
@@ -77,15 +74,12 @@ class ConsultaController extends Controller
                         ->orWhereHas('persona', function ($persona) use ($busqueda) {
                             $persona->where('nombres', 'like', "%{$busqueda}%")
                                 ->orWhere('apellidos', 'like', "%{$busqueda}%")
-                                ->orWhereRaw("CONCAT(nombres, ' ', apellidos) ILIKE ?", ["%{$busqueda}%"])
-                                ->orWhere('cedula', 'like', "%{$busqueda}%")
-                                ->orWhereRaw('fecha_hora::text ILIKE ?', ["%{$busqueda}%"]);
+                                ->orWhereRaw("CONCAT(nombres, ' ', apellidos) ILIKE ?", ["%{$busqueda}%"]);
                         });
                 })->orWhereHas('cita', function ($cita) use ($busqueda) {
                     $cita->where('numero_hc', 'like', "%{$busqueda}%")
                         ->orWhere('nombres_paciente', 'like', "%{$busqueda}%")
-                        ->orWhere('apellidos_paciente', 'like', "%{$busqueda}%")
-                        ->orWhereRaw('fecha_hora::text ILIKE ?', ["%{$busqueda}%"]);
+                        ->orWhere('apellidos_paciente', 'like', "%{$busqueda}%");
                 });
             });
         }
@@ -549,15 +543,11 @@ class ConsultaController extends Controller
             } else {
                 $tlfLimpio = trim($request->tlfPaConReg);
                 
-                if (!preg_match('/^[1-9][0-9]{6,14}$/', $tlfLimpio)) {
-
-                    if (str_starts_with($tlfLimpio, '0')) {
-                        $errores['tlfPaConReg'] = "Ingrese el número de teléfono sin el 0 a la izquierda";
-                    } else {
-                        $errores['tlfPaConReg'] = "Ingrese un número telefónico válido (solo números, entre 7 y 15 dígitos)";
-                    }
+                if (!preg_match('/^[0-9]{7,15}$/', $tlfLimpio)) {
+                    $errores['tlfPaConReg'] = "Ingrese un número telefónico válido (solo números, entre 7 y 15 dígitos)";
                 }
             }
+
 
             if ($request->dirPaConReg === null || trim($request->dirPaConReg) === '') {
                 $errores['dirPaConReg'] = "Complete esta informacion";
@@ -577,10 +567,19 @@ class ConsultaController extends Controller
                 $errores['parroquiaPaConReg'] = "Complete esta informacion";
             }
 
+            if (!empty($errores)) {
+                return response()->json([
+                    "status" => "error",
+                    "errores" => $errores,
+                    "mensaje" => "Complete la informacion correctamente"
+                ]);
+                exit;
+            }
+
             if (!$request->has('protocolos') || empty($request->input('protocolos'))) {
                 return response()->json([
                     "status" => "error",
-                    "mensaje" => "Establezca un tratamiento en la pagina 4",
+                    "mensaje" => "Establezca un tratamiento en la pagina 3",
                 ]);
             }
 
@@ -600,15 +599,6 @@ class ConsultaController extends Controller
                         ]);
                     }
                 }
-            }
-
-            if (!empty($errores)) {
-                return response()->json([
-                    "status" => "error",
-                    "errores" => $errores,
-                    "mensaje" => "Complete la informacion correctamente"
-                ]);
-                exit;
             }
 
             $usuario = $request->usuConReg;

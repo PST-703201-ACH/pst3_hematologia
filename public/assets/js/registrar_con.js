@@ -222,11 +222,10 @@ async function precargarDatosCon(boton) {
         let boton1 = document.createElement('button');
         let boton2 = document.createElement('button');
         let boton3 = document.createElement('button');
-        let boton4 = document.createElement('button');
+
         const seccion1 = document.getElementById('seccion-consulta-registrar1');
         const seccion2 = document.getElementById('seccion-consulta-registrar2');
         const seccion3 = document.getElementById('seccion-consulta-registrar3');
-        const seccion4 = document.getElementById('seccion-consulta-registrar4');
 
         boton1.className = 'btn btn-outline-primary m-1';
         boton1.textContent = '1';
@@ -237,9 +236,6 @@ async function precargarDatosCon(boton) {
         boton3.className = 'btn btn-outline-primary m-1';
         boton3.textContent = '3';
         boton3.type = 'button';
-        boton4.className = 'btn btn-outline-primary m-1';
-        boton4.textContent = '4';
-        boton4.type = 'button';
 
         function actualizarBotones() {
             if (seccion1.classList.contains('d-none')) {
@@ -261,7 +257,6 @@ async function precargarDatosCon(boton) {
             }
         }
 
-        seccion4.classList.add('d-none');
         seccion3.classList.add('d-none');
         seccion2.classList.add('d-none');
         seccion1.classList.remove('d-none');
@@ -335,10 +330,8 @@ async function precargarDatosCon(boton) {
             document.getElementById('btnPagsConReg').appendChild(boton1);
             document.getElementById('btnPagsConReg').appendChild(boton2);
             document.getElementById('btnPagsConReg').appendChild(boton3);
-            document.getElementById('btnPagsConReg').appendChild(boton4);
 
             boton1.addEventListener('click', function () {
-                seccion4.classList.add('d-none');
                 seccion3.classList.add('d-none');
                 seccion2.classList.add('d-none');
                 seccion1.classList.remove('d-none');
@@ -348,7 +341,6 @@ async function precargarDatosCon(boton) {
             boton2.addEventListener('click', function () {
                 seccion1.classList.add('d-none');
                 seccion3.classList.add('d-none');
-                seccion4.classList.add('d-none');
                 seccion2.classList.remove('d-none');
                 actualizarBotones();
             });
@@ -356,19 +348,9 @@ async function precargarDatosCon(boton) {
             boton3.addEventListener('click', function () {
                 seccion1.classList.add('d-none');
                 seccion2.classList.add('d-none');
-                seccion4.classList.add('d-none');
                 seccion3.classList.remove('d-none');
                 actualizarBotones();
             });
-
-            boton4.addEventListener('click', function () {
-                seccion1.classList.add('d-none');
-                seccion2.classList.add('d-none');
-                seccion3.classList.add('d-none');
-                seccion4.classList.remove('d-none');
-                actualizarBotones();
-            });
-
 
             function actualizarBotones() {
                 if (seccion1.classList.contains('d-none')) {
@@ -387,12 +369,6 @@ async function precargarDatosCon(boton) {
                     boton3.className = 'btn btn-outline-primary m-1';
                 } else {
                     boton3.className = 'btn btn-primary m-1';
-                }
-
-                if (seccion4.classList.contains('d-none')) {
-                    boton4.className = 'btn btn-outline-primary m-1';
-                } else {
-                    boton4.className = 'btn btn-primary m-1';
                 }
             }
 
@@ -534,6 +510,10 @@ function asignarProt() {
             theadTabla.appendChild(trProt1);
 
             medicinas.forEach(med => {
+                if (tbodyProt.querySelector(`input[name="protocolos[${id}][medicinas][${med.medicina.medicina_id}]"]`)) {
+                    return;
+                }
+
                 const trProt2 = document.createElement('tr');
                 const tdProt1 = document.createElement('td');
                 tdProt1.className = 'numMed';
@@ -584,6 +564,7 @@ function asignarProt() {
                 });
 
             });
+
         }
 
         precargarProts();

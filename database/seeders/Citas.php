@@ -86,7 +86,7 @@ class Citas extends Seeder
                     "fecha_nacimiento" => $fechaNacimientoPediatrica, // Edad ajustada aquí
                     "sexo"             => $faker->randomElement(['Masculino', 'Femenino']),
                     "cedula"           => $cedula,
-                    "telefono"         => $faker->numerify('04##-#######'),
+                    "telefono"         => $faker->numerify('04#########'),
                     "email"            => $faker->unique()->safeEmail,
                     "estado_id"        => 1,
                     "municipio_id"     => 1,

@@ -96,10 +96,7 @@
                         <div class="form-group">
                             <label>Teléfono <span class="text-danger">*</span></label>
                             <div class="input-group">
-                                <div class="input-group-prepend">
-                                    <span class="input-group-text">0</span>
-                                </div>
-                                <input type="text" name="tlfPaConReg" class="form-control" placeholder="Ej: 4121234567">
+                                <input type="text" name="tlfPaConReg" class="form-control" placeholder="Ej: 04121234567">
                             </div>
                             <small class="text-danger" id="tlfPaConReg"></small>
                         </div>

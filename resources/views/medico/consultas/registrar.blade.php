@@ -16,6 +16,10 @@
                 <div class="text-muted small">Historia Clínica</div>
                 <p class="font-weight-bold h5 mb-0" id="hcConReg"></p>
             </div>
+
+            <div class="text-right mb-4">
+                <div id="btnPagsConReg">        
+            </div>
         </div>
     </div>
 
@@ -88,75 +92,77 @@
                 </div>
             </div>
 
-            <div class="card card-default">
-                <div class="card-header">
-                    <h3 class="card-title">Antecedentes y síntomas iniciales</h3>
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="card card-default">
+                        <div class="card-header">
+                            <h3 class="card-title">Antecedentes y síntomas iniciales</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Antecedentes Personales</label>
+                                <textarea name="antePersoConReg" rows="3" class="form-control"></textarea>
+                                <small class="text-danger" id="antePersoConReg"></small>
+                            </div>
+                            <div class="form-group">
+                                <label>Antecedentes Familiares</label>
+                                <textarea name="anteFamiConReg" rows="3" class="form-control"></textarea>
+                                <small class="text-danger" id="anteFamiConReg"></small>
+                            </div>
+                            <div class="form-group">
+                                <label>Signos y Síntomas Iniciales</label>
+                                <textarea name="signosConReg" rows="3" class="form-control"></textarea>
+                                <small class="text-danger" id="signosConReg"></small>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="card-body">
-                    <div class="form-group">
-                        <label>Antecedentes Personales</label>
-                        <textarea name="antePersoConReg" rows="3" class="form-control"></textarea>
-                        <small class="text-danger" id="antePersoConReg"></small>
-                    </div>
-                    <div class="form-group">
-                        <label>Antecedentes Familiares</label>
-                        <textarea name="anteFamiConReg" rows="3" class="form-control"></textarea>
-                        <small class="text-danger" id="anteFamiConReg"></small>
-                    </div>
-                    <div class="form-group">
-                        <label>Signos y Síntomas Iniciales</label>
-                        <textarea name="signosConReg" rows="3" class="form-control"></textarea>
-                        <small class="text-danger" id="signosConReg"></small>
+
+                <div class="col-lg-6">
+                    <div class="card card-default">
+                        <div class="card-header">
+                            <h3 class="card-title">Evolución y plan</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Evolución Subjetiva</label>
+                                <textarea name="subjConReg" rows="4" class="form-control"></textarea>
+                                <small class="text-danger" id="subjConReg"></small>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Plan de Trabajo</label>
+                                <textarea name="planConReg" rows="3" class="form-control"></textarea>
+                                <small class="text-danger" id="planConReg"></small>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Próxima Cita</label>
+                                <input type="date" name="citaFechaConReg" class="form-control">
+                                <small class="text-danger" id="citaFechaConReg"></small>
+                                
+                                <input type="time" name="citaHoraConReg" class="form-control">
+                                <small class="text-danger" id="citaHoraConReg"></small>
+                            </div>
+                            <input type="hidden" name="consultaReg" id="consultaReg">
+                            <input type="hidden" name="usuConReg" id="usuConReg">
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+        
+
 
         <div class="d-none" id="seccion-consulta-registrar2">
-            <div class="card card-default">
-                <div class="card-header">
-                    <h3 class="card-title">Evolución y plan</h3>
-                </div>
-                <div class="card-body">
-                    <div class="form-group">
-                        <label>Evolución Subjetiva</label>
-                        <textarea name="subjConReg" rows="4" class="form-control"></textarea>
-                        <small class="text-danger" id="subjConReg"></small>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Plan de Trabajo</label>
-                        <textarea name="planConReg" rows="3" class="form-control"></textarea>
-                        <small class="text-danger" id="planConReg"></small>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Próxima Cita</label>
-                        <input type="date" name="citaFechaConReg" class="form-control">
-                        <small class="text-danger" id="citaFechaConReg"></small>
-                        
-                        <input type="time" name="citaHoraConReg" class="form-control">
-                        <small class="text-danger" id="citaHoraConReg"></small>
-                    </div>
-                    <input type="hidden" name="consultaReg" id="consultaReg">
-                    <input type="hidden" name="usuConReg" id="usuConReg">
-                </div>
-            </div>
-        </div>
-
-        <div class="d-none" id="seccion-consulta-registrar3">
             @include('medico.pacientes.registrar')
         </div>
 
-        <div class="d-none" id="seccion-consulta-registrar4">
+        <div class="d-none" id="seccion-consulta-registrar3">
             @include('medico.consultas.registrar_trat')
         </div>
 
         <div id="alertCreateCon"></div>
-        <div class="text-right mb-4">
-            <div id="btnPagsConReg">
-                
-            </div>
             <button type="button" class="btn btn-danger mr-2" id="btnSalirConReg">Cancelar</button>
             <button type="submit" class="btn btn-primary">Guardar Consulta</button>
         </div>
