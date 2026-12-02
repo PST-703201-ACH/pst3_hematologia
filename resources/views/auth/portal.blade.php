@@ -20,8 +20,13 @@
         <section class="portal-welcome" aria-label="Bienvenida al Servicio de Hematología">
             <header class="portal-header">
                 <a href="/" class="portal-brand">
-                    <img src="{{ asset('assets/images/logo.png') }}" alt="Logo del Hospital J. M. de los Ríos">
+                    <img src="{{ asset('assets/images/logo jm.png') }}" alt="Logo del Hospital J. M. de los Ríos">
                     <span>Hospital J. M. de los Ríos</span>
+                </a>
+
+                <a href="/" class="portal-brand">
+                    <img src="{{ asset('assets/images/logo uptecms.png') }}" alt="Universidad Politecnica Territorial de Caracas Marical Sucre">
+                    <span>Universidad Politecnica Territorial de Caracas Marical Sucre</span>
                 </a>
 
                 @auth
@@ -46,9 +51,9 @@
                     </div>
 
                     <div class="portal-hospital-card">
-                        <img src="{{ asset('assets/images/logo.png') }}" alt="">
-                        <h2>Hospital J. M. de los Ríos</h2>
-                        <p>Unidad de Hematología y Oncología Pediátrica</p>
+                        <img src="{{ asset('assets/images/logo.jpeg') }}" alt="">
+                        <h2>Dr. Walles Camarillo</h2>
+                        <p>Servicio de Hematología Pediátrica</p>
                     </div>
                 </section>
 
@@ -88,7 +93,7 @@
                 </section>
 
                 <footer class="portal-footer">
-                    &copy; {{ date('Y') }} Hospital de Niños Dr. J. M. de los Ríos. Todos los derechos reservados. Desarrollado para el Servicio de Hematología.
+                    &copy; {{ date('Y') }} Hospital de Niños Dr. J. M. de los Ríos. Todos los derechos reservados. Desarrollado por los estudiantes de la Universidad Politecnica Territorial de Caracas Marical Sucre para el Servicio de Hematología.
                 </footer>
             </main>
         </section>

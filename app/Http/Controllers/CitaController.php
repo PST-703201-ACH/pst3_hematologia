@@ -47,6 +47,14 @@ class CitaController extends Controller
             $errores['cedulaPaReg'] = "La cédula debe tener entre 7 y 8 dígitos";
         }
 
+        $cedulaEval = $request->nacPaReg.'-'.$request->cedulaPaReg;
+
+        $cedulaExist = Persona::where('cedula', $cedulaEval)->exists();
+
+        if ($cedulaExist) {
+            $errores['cedulaPaReg'] = "Este paciente ya esta registrado en el sistema";
+        }
+
         $fechaActual = new \DateTime();
         $fechaNacimiento = new \DateTime($request->naciPaReg);
 

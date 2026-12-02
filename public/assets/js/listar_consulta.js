@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        listarConsultaP(texto, fecha); 
+        listarConsultaP(texto, fecha);
     }
 
     if (busquedaConP) {
@@ -129,13 +129,26 @@ async function listarConsultaP(termino = '', fecha = '', usuario) {
                     enfermedad = 'No definida';
                 }
 
+                const citaId = con.cita?.cita_id ?? con.consulta_id ?? '';
+
+                let btnAlta = `
+
+                    <button 
+                        type="button" 
+                        onclick="asignarAlta(this)" 
+                        class="btn btn-sm btn-success" 
+                        data-id="${citaId}">
+                            <i class="fas fa-solid fa-person-walking-arrow-right"></i> Alta
+                    </button>
+                `;
+
                 if (con.tipo == 1) {
                     tipo = 'Primera consulta';
+                    btnAlta = '';
+
                 } else if (con.tipo == 2){
                     tipo = 'Consulta de control';
                 }
-
-                const citaId = con.cita?.cita_id ?? con.consulta_id ?? '';
 
                 filas += `
                     <tr>
@@ -149,6 +162,8 @@ async function listarConsultaP(termino = '', fecha = '', usuario) {
                             <button type="button" onclick="intercambiarVista('seccion-consulta-registrar'); precargarDatosCon(this);" class="btn btn-sm btn-warning" data-id="${citaId}">
                                 <i class="fas fa-notes-medical"></i> Atender
                             </button>
+
+                            ${btnAlta}
                         </td>
                     </tr>
                 `;

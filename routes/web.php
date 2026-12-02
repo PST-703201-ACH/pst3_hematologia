@@ -167,6 +167,7 @@ Route::middleware('role:3')->prefix('medico')->group(function () {
         Route::get('/obtener-protocolos', 'precargarProts');
         Route::get('/obtener-medicinasProt/{id}', 'precargarMeds');
         Route::get('/obtener-detalles-consulta/{id}', 'ver');
+        Route::post('/consulta-registrar-alta', 'RegAlta')->name('consulta.alta');
     });
 
     Route::controller(TratamientoController::class)->group(function () {

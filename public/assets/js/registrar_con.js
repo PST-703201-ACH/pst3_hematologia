@@ -1,18 +1,19 @@
 document.addEventListener('DOMContentLoaded', function() {
     async function cargarParroquias() {
-
-        const select = document.querySelector('select[name="parroquiaPaConReg"]');
+        const select1 = document.getElementById('parroquiaPaConPriReg');
+        const select2 = document.getElementById('parroquiaPaConControlReg');
 
         try {
             const respuesta = await fetch('/obtener-parroquias');
             const parroquias = await respuesta.json();
 
-
             parroquias.forEach(parroquia => {
                 const option = document.createElement('option');
                 option.value = parroquia.parroquia_id;
                 option.textContent = parroquia.nombre;
-                select.appendChild(option);
+                
+                select1.appendChild(option);
+                select2.appendChild(option.cloneNode(true)); // <-- Clona el nodo para el segundo select
             });
 
         } catch (error) {
@@ -21,18 +22,20 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     async function cargarMunicipios() {
-        const select = document.querySelector('select[name="muniPaConReg"]');
+        const select1 = document.getElementById('muniPaConPriReg');
+        const select2 = document.getElementById('muniPaConControlReg');
 
         try {
             const respuesta = await fetch('/obtener-municipios');
             const municipios = await respuesta.json();
 
-
             municipios.forEach(municipio => {
                 const option = document.createElement('option');
                 option.value = municipio.municipio_id;
                 option.textContent = municipio.nombre;
-                select.appendChild(option);
+                
+                select1.appendChild(option);
+                select2.appendChild(option.cloneNode(true)); // <-- Aquí también
             });
 
         } catch (error) {
@@ -41,18 +44,20 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     async function cargarEstados() {
-        const select = document.querySelector('select[name="estadoPaConReg"]');
+        const select1 = document.getElementById('estadoPaConPriReg');
+        const select2 = document.getElementById('estadoPaConControlReg');
 
         try {
             const respuesta = await fetch('/obtener-estados');
             const estados = await respuesta.json();
 
-
             estados.forEach(estado => {
                 const option = document.createElement('option');
                 option.value = estado.estado_id;
                 option.textContent = estado.nombre;
-                select.appendChild(option);
+                
+                select1.appendChild(option);
+                select2.appendChild(option.cloneNode(true)); // <-- Y aquí
             });
 
         } catch (error) {
@@ -64,20 +69,21 @@ document.addEventListener('DOMContentLoaded', function() {
     cargarMunicipios();
     cargarParroquias();
 
-    const formularioCon = document.getElementById('formRegCon');
+    const formularioConPri = document.getElementById('formRegConPri');
+    const formularioConControl = document.getElementById('formRegConControl');
     const registroModal = new bootstrap.Modal(document.getElementById('registrandoModalCon'));
 
-    if (formularioCon) {
-        formularioCon.addEventListener('submit', async function(con) {
+    if (formularioConPri) {
+        formularioConPri.addEventListener('submit', async function(con) {
             const confirmacion = confirm("¿Está seguro de registrar esta consulta?");
             con.preventDefault();
             if (confirmacion) {
 
-                const datos = new FormData(formularioCon);
+                const datos = new FormData(formularioConPri);
                 registroModal.show();
 
                 try {
-                    const respuesta = await fetch(formularioCon.action, {
+                    const respuesta = await fetch(formularioConPri.action, {
                         method: 'POST',
                         body: datos,
                         headers: {
@@ -97,15 +103,16 @@ document.addEventListener('DOMContentLoaded', function() {
                                 </button>
                             </div>
                         `;
+
+                        formularioConPri.reset();
+                        intercambiarVista('seccion-consultas');
+                        
                         document.getElementById('alertCon').innerHTML = alertaCon;
-                        document.getElementById('medsTrat').innerHTML = '';
                         listarConsultaP();
                         setTimeout(function (){
                             document.getElementById('alertCon').innerHTML = "";
                         }, 3000);
 
-                        formularioCon.reset();
-                        intercambiarVista('seccion-consultas');
                     }else if(resultado.status === "error") {
                         let alertaCon = `
                             <div class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -116,9 +123,90 @@ document.addEventListener('DOMContentLoaded', function() {
                                 </button>
                             </div>
                         `;
-                        document.getElementById('alertCreateCon').innerHTML = alertaCon;
+                        document.getElementById('alertCreateConPri').innerHTML = alertaCon;
                         setTimeout(function (){
-                            document.getElementById('alertCreateCon').innerHTML = "";
+                            document.getElementById('alertCreateConPri').innerHTML = "";
+                        }, 3000);
+
+                        if (resultado.errores) {
+                            for (let campo in resultado.errores) {
+                            let elemento = document.getElementById(campo);
+                                if (elemento) {
+                                elemento.textContent = resultado.errores[campo]; 
+                                elemento.style.pointerEvents = 'none';
+
+                                    setTimeout(function(){
+                                      elemento.style.pointerEvents = '';
+                                      elemento.textContent = "";
+                                    }, 3000);
+                                }
+                            }
+                        }
+                    }     
+                } catch (error) {
+                    console.error("Error:", error);
+                } finally {
+                    setTimeout(() => {
+                    registroModal.hide();
+                    }, 500);
+                }
+            }
+        });
+    }
+
+    if (formularioConControl) {
+        formularioConControl.addEventListener('submit', async function(con) {
+            const confirmacion = confirm("¿Está seguro de registrar esta consulta?");
+            con.preventDefault();
+            if (confirmacion) {
+
+                const datos = new FormData(formularioConControl);
+                registroModal.show();
+
+                try {
+                    const respuesta = await fetch(formularioConControl.action, {
+                        method: 'POST',
+                        body: datos,
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+
+                    const resultado = await respuesta.json();
+
+                    if(resultado.status === "exito") {
+                        let alertaCon = `
+                            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                <i class="icon fas fa-check"></i> 
+                                ${resultado.mensaje}
+                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        `;
+
+                        formularioConControl.reset();
+                        intercambiarVista('seccion-consultas');
+                        
+                        document.getElementById('alertCon').innerHTML = alertaCon;
+                        document.getElementById('medsTrat').innerHTML = '';
+                        listarConsultaP();
+                        setTimeout(function (){
+                            document.getElementById('alertCon').innerHTML = "";
+                        }, 3000);
+                    }else if(resultado.status === "error") {
+                        let alertaCon = `
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="icon fas fa-xmark"></i> 
+                                ${resultado.mensaje}
+                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        `;
+                        document.getElementById('alertCreateConControl').innerHTML = alertaCon;
+                        setTimeout(function (){
+                            document.getElementById('alertCreateConControl').innerHTML = "";
                         }, 3000);
 
                         if (resultado.errores) {
@@ -170,22 +258,121 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
+async function asignarAlta(boton) {
+    const id = boton.getAttribute('data-id');
+    const altaModal = new bootstrap.Modal(document.getElementById('altaModal'));
+    altaModal.show();
+    document.getElementById('conAlta').value = id;
+    document.getElementById('usuAlta').value = document.getElementById('usuario').textContent;
+}
+
+const formularioAlta = document.getElementById('formRegAlta');
+const registroModal = new bootstrap.Modal(document.getElementById('registrandoModalAlta'));
+
+if (formularioAlta) {
+    formularioAlta.addEventListener('submit', async function(alt) {
+        const confirmacion = confirm("¿Está seguro de asignar el alta?");
+        alt.preventDefault();
+        if (confirmacion) {
+
+            const datos = new FormData(formularioAlta);
+            registroModal.show();
+            const altaModal = new bootstrap.Modal(document.getElementById('altaModal'));
+
+            try {
+                const respuesta = await fetch(formularioAlta.action, {
+                    method: 'POST',
+                    body: datos,
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    }
+                });
+
+                const resultado = await respuesta.json();
+
+                if(resultado.status === "exito") {
+                    let alertaAlta = `
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="icon fas fa-check"></i> 
+                            ${resultado.mensaje}
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                    `;
+                    document.getElementById('alertCon').innerHTML = alertaAlta;
+                    listarConsultaP();
+                    setTimeout(function (){
+                        document.getElementById('alertCon').innerHTML = "";
+                    }, 3000);
+
+                    formularioAlta.reset();
+                    document.querySelector('#altaModal [data-dismiss="modal"]').click();
+
+
+                    intercambiarVista('seccion-consultas');
+                }else if(resultado.status === "error") {
+                    let alertaAlta = `
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="icon fas fa-xmark"></i> 
+                            ${resultado.mensaje}
+                            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                    `;
+                    document.getElementById('alertCreateAlta').innerHTML = alertaAlta;
+                    setTimeout(function (){
+                        document.getElementById('alertCreateAlta').innerHTML = "";
+                    }, 3000);
+
+                    if (resultado.errores) {
+                        for (let campo in resultado.errores) {
+                        let elemento = document.getElementById(campo);
+                            if (elemento) {
+                            elemento.textContent = resultado.errores[campo]; 
+                            elemento.style.pointerEvents = 'none';
+
+                                setTimeout(function(){
+                                  elemento.style.pointerEvents = '';
+                                  elemento.textContent = "";
+                                }, 3000);
+                            }
+                        }
+                    }
+                }     
+            } catch (error) {
+                console.error("Error:", error);
+            } finally {
+                setTimeout(() => {
+                registroModal.hide();
+                }, 500);
+            }
+        }
+    });
+}
+
 async function precargarDatosCon(boton) {
-    document.getElementById('formRegCon').reset();
+    document.getElementById('formRegConPri').reset();
+    document.getElementById('formRegConControl').reset();
     const id = boton.getAttribute('data-id');
 
     try {
         var respuesta = await fetch(`/medico/obtener-enfermedades`);
         const datosEnf = await respuesta.json();
-        const selectEnf = document.querySelector('select[name="enfConReg"]');
-        selectEnf.innerHTML = '';
-        selectEnf.innerHTML = '<option value="" disabled selected>Seleccione la enfermedad</option>';
+        const selectEnf1 = document.querySelector('select[name="enfConPriReg"]');
+        const selectEnf2 = document.querySelector('select[name="enfConControlReg"]');
+        selectEnf1.innerHTML = '';
+        selectEnf1.innerHTML = '<option value="" disabled selected>Seleccione la enfermedad</option>';
+        selectEnf2.innerHTML = '';
+        selectEnf2.innerHTML = '<option value="" disabled selected>Seleccione la enfermedad</option>';
 
         datosEnf.forEach(enf => {
             const option = document.createElement('option');
             option.value = enf.enfermedad_id;
             option.textContent = enf.descripcion;
-            selectEnf.appendChild(option);
+            selectEnf1.appendChild(option);
+            selectEnf2.appendChild(option.cloneNode(true));
         });
 
         respuesta = await fetch(`/medico/precargar-con/${id}`);
@@ -205,11 +392,19 @@ async function precargarDatosCon(boton) {
         let nombrePa = nombresPa.split(" ");
         let apellidoPa = apellidosPa.split(" ");
 
-
-
         let cedula = datosCon.consulta.paciente.persona.cedula;
         let cedulaPa = cedula.split("-");
         let naciPa = datosCon.consulta.paciente.persona.fecha_nacimiento;
+
+        const fechaNac = new Date(naciPa.replace(' ', 'T'));
+        const hoy = new Date();
+
+        const cumpleEsteAnio = new Date(hoy.getFullYear(), fechaNac.getMonth(), fechaNac.getDate(), fechaNac.getHours(), fechaNac.getMinutes());
+
+        const edad = hoy.getFullYear() - fechaNac.getFullYear() - (hoy < cumpleEsteAnio ? 1 : 0);
+
+        document.getElementById("edadPaConReg").textContent = `${edad} años`;
+
         let sexoPa = datosCon.consulta.paciente.persona.sexo;
         let emailPa = datosCon.consulta.paciente.persona.email;
         let telfPa = datosCon.consulta.paciente.persona.telefono;
@@ -221,11 +416,9 @@ async function precargarDatosCon(boton) {
         let tipo = '';
         let boton1 = document.createElement('button');
         let boton2 = document.createElement('button');
-        let boton3 = document.createElement('button');
 
-        const seccion1 = document.getElementById('seccion-consulta-registrar1');
-        const seccion2 = document.getElementById('seccion-consulta-registrar2');
-        const seccion3 = document.getElementById('seccion-consulta-registrar3');
+        const seccionControl1 = document.getElementById('seccion-consultaControl-registrar1');
+        const seccionControl2 = document.getElementById('seccion-consultaControl-registrar2');
 
         boton1.className = 'btn btn-outline-primary m-1';
         boton1.textContent = '1';
@@ -233,181 +426,127 @@ async function precargarDatosCon(boton) {
         boton2.className = 'btn btn-outline-primary m-1';
         boton2.textContent = '2';
         boton2.type = 'button';
-        boton3.className = 'btn btn-outline-primary m-1';
-        boton3.textContent = '3';
-        boton3.type = 'button';
 
-        function actualizarBotones() {
-            if (seccion1.classList.contains('d-none')) {
+
+        function actualizarBotonesControl() {
+            if (seccionControl1.classList.contains('d-none')) {
                 boton1.className = 'btn btn-outline-primary m-1';
             } else {
                 boton1.className = 'btn btn-primary m-1';
             }
 
-            if (seccion2.classList.contains('d-none')) {
+            if (seccionControl2.classList.contains('d-none')) {
                 boton2.className = 'btn btn-outline-primary m-1';
             } else {
                 boton2.className = 'btn btn-primary m-1';
             }
-
-            if (seccion3.classList.contains('d-none')) {
-                boton3.className = 'btn btn-outline-primary m-1';
-            } else {
-                boton3.className = 'btn btn-primary m-1';
-            }
         }
 
-        seccion3.classList.add('d-none');
-        seccion2.classList.add('d-none');
-        seccion1.classList.remove('d-none');
-        actualizarBotones();
-        
         if (datosCon.consulta.tipo == 1){
-            tipo = 'Primera consulta';
-            document.getElementById('formRegCon').action = '/medico/consulta-registrar1';
-
             document.getElementById('btnPagsConReg').innerHTML = '';
-            document.getElementById('btnPagsConReg').appendChild(boton1);
-            document.getElementById('btnPagsConReg').appendChild(boton2);
-            document.getElementById('btnPagsConReg').appendChild(boton3);
+            document.getElementById('btnConAnte').innerHTML = '';
+            document.getElementById('formConControl').classList.add('d-none');
+            document.getElementById('formConPri').classList.remove('d-none');
 
-            actualizarBotones();
-
-            boton1.addEventListener('click', function (boton) {
-                seccion3.classList.add('d-none');
-                seccion2.classList.add('d-none');
-                seccion1.classList.remove('d-none');
-                actualizarBotones();
-            });
-
-            boton2.addEventListener('click', function (boton) {
-                seccion1.classList.add('d-none');
-                seccion3.classList.add('d-none');
-                seccion2.classList.remove('d-none');
-                actualizarBotones();
-            });
-
-            boton3.addEventListener('click', function (boton) {
-                seccion1.classList.add('d-none');
-                seccion2.classList.add('d-none');
-                seccion3.classList.remove('d-none');
-                actualizarBotones();
-            });
+            tipo = 'Primera consulta';
 
             document.getElementById('nombrePaConReg').textContent = nombresPa+' '+apellidosPa;
             document.getElementById('nombreRepConReg').textContent = representante;
             document.getElementById('hcConReg').textContent = hc;
-            document.getElementById('tipoConReg').textContent = tipo;
-            document.getElementById('consultaReg').value = datosCon.consulta.consulta_id;
-            document.getElementById('usuConReg').value = document.getElementById('usuario').textContent;
+            document.getElementById('tipoConPriReg').textContent = tipo;
+            document.getElementById('conPriReg').value = datosCon.consulta.consulta_id;
+            document.getElementById('usuConPriReg').value = document.getElementById('usuario').textContent;
             
-            document.querySelector('input[name="nombrePa1ConReg"]').value = nombrePa[0];
+            document.querySelector('input[name="nombrePa1ConPriReg"]').value = nombrePa[0];
             
             if (nombrePa[1]) {
-                document.querySelector('input[name="nombrePa2ConReg"]').value = nombrePa[1];
+                document.querySelector('input[name="nombrePa2ConPriReg"]').value = nombrePa[1];
             }
 
-            document.querySelector('input[name="apellidoPa1ConReg"]').value = apellidoPa[0];
+            document.querySelector('input[name="apellidoPa1ConPriReg"]').value = apellidoPa[0];
             
 
             if (apellidoPa[1]) {
-                document.querySelector('input[name="apellidoPa2ConReg"]').value = apellidoPa[1];
+                document.querySelector('input[name="apellidoPa2ConPriReg"]').value = apellidoPa[1];
             }
 
-            
-            
-            document.querySelector('input[name="hcPaConReg"]').value = hc;
-            document.querySelector('span[name="nacPaConReg"]').textContent = cedulaPa[0];
-            document.querySelector('span[name="cedulaPaConReg"]').textContent = cedulaPa[1];
+            document.querySelector('input[name="hcPaConPriReg"]').value = hc;
+            document.querySelector('span[name="nacPaConPriReg"]').textContent = cedulaPa[0];
+            document.querySelector('span[name="cedulaPaConPriReg"]').textContent = cedulaPa[1];
 
 
         }else if (datosCon.consulta.tipo == 2){
 
+            document.getElementById('formConPri').classList.add('d-none');
+            document.getElementById('formConControl').classList.remove('d-none');
+
             tipo = 'Consulta de control';
-            document.getElementById('formRegCon').action = '/medico/consulta-registrar2';
+
+            seccionControl2.classList.add('d-none');
+            seccionControl1.classList.remove('d-none');
 
             document.getElementById('btnPagsConReg').innerHTML = '';
             document.getElementById('btnPagsConReg').appendChild(boton1);
             document.getElementById('btnPagsConReg').appendChild(boton2);
-            document.getElementById('btnPagsConReg').appendChild(boton3);
+            document.getElementById('btnConAnte').innerHTML = `
+                <button 
+                    type="button" 
+                    onclick="verConAnte()" 
+                    class="btn btn-sm btn-info" >
+                        <i class="fas fa-solid fa-info"></i> Antecedentes
+                </button>
+            `;
+
+            actualizarBotonesControl();
 
             boton1.addEventListener('click', function () {
-                seccion3.classList.add('d-none');
-                seccion2.classList.add('d-none');
-                seccion1.classList.remove('d-none');
-                actualizarBotones();
+                seccionControl2.classList.add('d-none');
+                seccionControl1.classList.remove('d-none');
+                actualizarBotonesControl();
             });
 
             boton2.addEventListener('click', function () {
-                seccion1.classList.add('d-none');
-                seccion3.classList.add('d-none');
-                seccion2.classList.remove('d-none');
-                actualizarBotones();
+                seccionControl1.classList.add('d-none');
+                seccionControl2.classList.remove('d-none');
+                actualizarBotonesControl();
             });
 
-            boton3.addEventListener('click', function () {
-                seccion1.classList.add('d-none');
-                seccion2.classList.add('d-none');
-                seccion3.classList.remove('d-none');
-                actualizarBotones();
-            });
-
-            function actualizarBotones() {
-                if (seccion1.classList.contains('d-none')) {
-                    boton1.className = 'btn btn-outline-primary m-1';
-                } else {
-                    boton1.className = 'btn btn-primary m-1';
-                }
-
-                if (seccion2.classList.contains('d-none')) {
-                    boton2.className = 'btn btn-outline-primary m-1';
-                } else {
-                    boton2.className = 'btn btn-primary m-1';
-                }
-
-                if (seccion3.classList.contains('d-none')) {
-                    boton3.className = 'btn btn-outline-primary m-1';
-                } else {
-                    boton3.className = 'btn btn-primary m-1';
-                }
-            }
-
-            document.querySelector('select[name="enfConReg"]').value = enfCon;
-            document.querySelector('textarea[name="antePersoConReg"]').value = datosCon.consulta.ante_personal;
-            document.querySelector('textarea[name="anteFamiConReg"]').value = datosCon.consulta.ante_familiar;
-            document.querySelector('textarea[name="signosConReg"]').value = datosCon.consulta.sintomas;
+            document.querySelector('select[name="enfConControlReg"]').value = enfCon;
+            document.querySelector('textarea[name="antePersoConControlReg"]').value = datosCon.consulta.ante_personal;
+            document.querySelector('textarea[name="anteFamiConControlReg"]').value = datosCon.consulta.ante_familiar;
+            document.querySelector('textarea[name="signosConControlReg"]').value = datosCon.consulta.sintomas;
 
             document.getElementById('nombrePaConReg').textContent = nombresPa+' '+apellidosPa;
             document.getElementById('nombreRepConReg').textContent = representante;
             document.getElementById('hcConReg').textContent = hc;
-            document.getElementById('tipoConReg').textContent = tipo;
-            document.getElementById('consultaReg').value = datosCon.consulta.consulta_id;
-            document.getElementById('usuConReg').value = document.getElementById('usuario').textContent;
+            document.getElementById('tipoConControlReg').textContent = tipo;
+            document.getElementById('conControlReg').value = datosCon.consulta.consulta_id;
+            document.getElementById('usuConControlReg').value = document.getElementById('usuario').textContent;
             
-            document.querySelector('input[name="nombrePa1ConReg"]').value = nombrePa[0];
+            document.querySelector('input[name="nombrePa1ConControlReg"]').value = nombrePa[0];
             
             if (nombrePa[1]) {
-                document.querySelector('input[name="nombrePa2ConReg"]').value = nombrePa[1];
+                document.querySelector('input[name="nombrePa2ConControlReg"]').value = nombrePa[1];
             }
 
-            document.querySelector('input[name="apellidoPa1ConReg"]').value = apellidoPa[0];
+            document.querySelector('input[name="apellidoPa1ConControlReg"]').value = apellidoPa[0];
             
 
             if (apellidoPa[1]) {
-                document.querySelector('input[name="apellidoPa2ConReg"]').value = apellidoPa[1];
+                document.querySelector('input[name="apellidoPa2ConControlReg"]').value = apellidoPa[1];
             }
 
-            document.querySelector('input[name="hcPaConReg"]').value = hc;
-            document.querySelector('span[name="nacPaConReg"]').textContent = cedulaPa[0];
-            document.querySelector('span[name="cedulaPaConReg"]').textContent = cedulaPa[1];
+            document.querySelector('input[name="hcPaConControlReg"]').value = hc;
+            document.querySelector('span[name="nacPaConControlReg"]').textContent = cedulaPa[0];
+            document.querySelector('span[name="cedulaPaConControlReg"]').textContent = cedulaPa[1];
             
-            document.querySelector('select[name="sexoPaConReg"]').value = sexoPa;
-            document.querySelector('input[name="emailPaConReg"]').value = emailPa;
-            document.querySelector('input[name="tlfPaConReg"]').value = telfPa;
-            document.querySelector('textarea[name="dirPaConReg"]').value = dirPa;
-            document.querySelector('select[name="estadoPaConReg"]').value = estPa;
-            document.querySelector('select[name="muniPaConReg"]').value = muniPa;
-            document.querySelector('select[name="parroquiaPaConReg"]').value = parroquiaPa;
+            document.querySelector('select[name="sexoPaConControlReg"]').value = sexoPa;
+            document.querySelector('input[name="emailPaConControlReg"]').value = emailPa;
+            document.querySelector('input[name="tlfPaConControlReg"]').value = telfPa;
+            document.querySelector('textarea[name="dirPaConControlReg"]').value = dirPa;
+            document.querySelector('select[name="estadoPaConControlReg"]').value = estPa;
+            document.querySelector('select[name="muniPaConControlReg"]').value = muniPa;
+            document.querySelector('select[name="parroquiaPaConControlReg"]').value = parroquiaPa;
 
         }
 
@@ -416,6 +555,10 @@ async function precargarDatosCon(boton) {
     }
 }
 
+function verConAnte() {
+    const altaAnte = new bootstrap.Modal(document.getElementById('modalAntecedentesInfo'));
+    altaAnte.show();
+}
 
 // Precargar protocolos
 let protocolos = [];

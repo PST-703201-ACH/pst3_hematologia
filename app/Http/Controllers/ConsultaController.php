@@ -58,8 +58,11 @@ class ConsultaController extends Controller
         $aud->accion = "Listado";
 
         if ($aud->save()) {
-            return response()->json($query->get());
+            return response()->json(
+                $query->orderBy('fecha_hora', 'desc')->get()
+            );
         }
+
     }
 
     public function listarConR(Request $request)
@@ -100,7 +103,9 @@ class ConsultaController extends Controller
         $aud->accion = "Listado";
 
         if ($aud->save()) {
-            return response()->json($query->get());
+            return response()->json(
+                $query->orderBy('fecha_hora', 'desc')->get()
+            );
         }
     }
 
@@ -122,155 +127,150 @@ class ConsultaController extends Controller
 
             $errores = [];
 
-            if (empty($request->enfConReg)) {
-                $errores['enfConReg'] = "Complete esta informacion";
+            if (empty($request->enfConPriReg)) {
+                $errores['alertEnfConPriReg'] = "Complete esta informacion";
             }
 
-            if ($request->pesoConReg === null || $request->pesoConReg === '') {
-                $errores['pesoConReg'] = "Complete esta informacion";
-            } elseif (!is_numeric($request->pesoConReg) || $request->pesoConReg <= 0) {
-                $errores['pesoConReg'] = "Ingrese un valor numérico válido y mayor a 0";
+            if ($request->pesoConPriReg === null || $request->pesoConPriReg === '') {
+                $errores['alertPesoConPriReg'] = "Complete esta informacion";
+            } elseif (!is_numeric($request->pesoConPriReg) || $request->pesoConPriReg <= 0) {
+                $errores['alertPesoConPriReg'] = "Ingrese un valor numérico válido y mayor a 0";
             }
 
-            if ($request->tallaConReg === null || $request->tallaConReg === '') {
-                $errores['tallaConReg'] = "Complete esta informacion";
-            } elseif (!is_numeric($request->tallaConReg) || $request->tallaConReg <= 0) {
-                $errores['tallaConReg'] = "Ingrese un valor numérico válido y mayor a 0";
+            if ($request->tallaConPriReg === null || $request->tallaConPriReg === '') {
+                $errores['alertTallaConPriReg'] = "Complete esta informacion";
+            } elseif (!is_numeric($request->tallaConPriReg) || $request->tallaConPriReg <= 0) {
+                $errores['alertTallaConPriReg'] = "Ingrese un valor numérico válido y mayor a 0";
             }
 
-            if ($request->scConReg === null || $request->scConReg === '') {
-                $errores['scConReg'] = "Complete esta informacion";
-            } elseif (!is_numeric($request->scConReg) || $request->scConReg <= 0) {
-                $errores['scConReg'] = "Ingrese un valor numérico válido y mayor a 0";
+            if ($request->scConPriReg === null || $request->scConPriReg === '') {
+                $errores['alertScConPriReg'] = "Complete esta informacion";
+            } elseif (!is_numeric($request->scConPriReg) || $request->scConPriReg <= 0) {
+                $errores['alertScConPriReg'] = "Ingrese un valor numérico válido y mayor a 0";
             }
 
-            if ($request->fcConReg === null || $request->fcConReg === '') {
-                $errores['fcConReg'] = "Complete esta informacion";
-            } elseif (!is_numeric($request->fcConReg) || $request->fcConReg < 0) {
-                $errores['fcConReg'] = "Ingrese un valor numérico válido";
+            if ($request->fcConPriReg === null || $request->fcConPriReg === '') {
+                $errores['alertFcConPriReg'] = "Complete esta informacion";
+            } elseif (!is_numeric($request->fcConPriReg) || $request->fcConPriReg < 0) {
+                $errores['alertFcConPriReg'] = "Ingrese un valor numérico válido";
             }
 
-            if ($request->frConReg === null || $request->frConReg === '') {
-                $errores['frConReg'] = "Complete esta informacion";
-            } elseif (!is_numeric($request->frConReg) || $request->frConReg < 0) {
-                $errores['frConReg'] = "Ingrese un valor numérico válido";
+            if ($request->frConPriReg === null || $request->frConPriReg === '') {
+                $errores['alertFrConPriReg'] = "Complete esta informacion";
+            } elseif (!is_numeric($request->frConPriReg) || $request->frConPriReg < 0) {
+                $errores['alertFrConPriReg'] = "Ingrese un valor numérico válido";
             }
 
-            if ($request->antePersoConReg === null || trim($request->antePersoConReg) === '') {
-                $errores['antePersoConReg'] = "Complete esta informacion";
-            } elseif (strlen($request->antePersoConReg) > 5000) {
-                $errores['antePersoConReg'] = "El texto es demasiado largo (máximo 5000 caracteres)";
+            if ($request->antePersoConPriReg === null || trim($request->antePersoConPriReg) === '') {
+                $errores['alertAntePersoConPriReg'] = "Complete esta informacion";
+            } elseif (strlen($request->antePersoConPriReg) > 5000) {
+                $errores['alertAntePersoConPriReg'] = "El texto es demasiado largo (máximo 5000 caracteres)";
             }
 
-            if ($request->anteFamiConReg === null || trim($request->anteFamiConReg) === '') {
-                $errores['anteFamiConReg'] = "Complete esta informacion";
-            } elseif (strlen($request->anteFamiConReg) > 5000) {
-                $errores['anteFamiConReg'] = "El texto es demasiado largo (máximo 5000 caracteres)";
+            if ($request->anteFamiConPriReg === null || trim($request->anteFamiConPriReg) === '') {
+                $errores['alertAnteFamiConPriReg'] = "Complete esta informacion";
+            } elseif (strlen($request->anteFamiConPriReg) > 5000) {
+                $errores['alertAnteFamiConPriReg'] = "El texto es demasiado largo (máximo 5000 caracteres)";
             }
 
-            if ($request->signosConReg === null || trim($request->signosConReg) === '') {
-                $errores['signosConReg'] = "Complete esta informacion";
-            } elseif (strlen($request->signosConReg) > 5000) {
-                $errores['signosConReg'] = "El texto es demasiado largo (máximo 5000 caracteres)";
+            if ($request->signosConPriReg === null || trim($request->signosConPriReg) === '') {
+                $errores['alertSignosConPriReg'] = "Complete esta informacion";
+            } elseif (strlen($request->signosConPriReg) > 5000) {
+                $errores['alertSignosConPriReg'] = "El texto es demasiado largo (máximo 5000 caracteres)";
             }
 
-            if ($request->subjConReg === null || trim($request->subjConReg) === '') {
-                $errores['subjConReg'] = "Complete esta informacion";
-            } elseif (strlen($request->subjConReg) > 5000) {
-                $errores['subjConReg'] = "El texto es demasiado largo (máximo 5000 caracteres)";
+            if ($request->subjConPriReg === null || trim($request->subjConPriReg) === '') {
+                $errores['alertSubjConPriReg'] = "Complete esta informacion";
+            } elseif (strlen($request->subjConPriReg) > 5000) {
+                $errores['alertSubjConPriReg'] = "El texto es demasiado largo (máximo 5000 caracteres)";
             }
 
-            if ($request->planConReg === null || trim($request->planConReg) === '') {
-                $errores['planConReg'] = "Complete esta informacion";
-            } elseif (strlen($request->planConReg) > 5000) {
-                $errores['planConReg'] = "El texto es demasiado largo (máximo 5000 caracteres)";
+            if ($request->planConPriReg === null || trim($request->planConPriReg) === '') {
+                $errores['alertPlanConPriReg'] = "Complete esta informacion";
+            } elseif (strlen($request->planConPriReg) > 5000) {
+                $errores['alertPlanConPriReg'] = "El texto es demasiado largo (máximo 5000 caracteres)";
             }
 
-            if (empty($request->citaFechaConReg)) {
-                $errores['citaFechaConReg'] = "Complete esta informacion";
+            if (empty($request->citaFechaConPriReg)) {
+                $errores['alertCitaFechaConPriReg'] = "Complete esta informacion";
             }
 
-            $fechaAgendada = new \DateTime($request->citaFechaConReg);
+            $fechaAgendada = new \DateTime($request->citaFechaConPriReg);
             $fechaActual = new \DateTime();
 
             if ($fechaAgendada <= $fechaActual) {
-                $errores['citaFechaConReg'] = "La fecha debe ser después de la actual";
+                $errores['alertCitaFechaConPriReg'] = "La fecha debe ser después de la actual";
             }
 
 
-            if (empty($request->citaHoraConReg)) {
-                $errores['citaHoraConReg'] = "Complete esta informacion";
+            if (empty($request->citaHoraConPriReg)) {
+                $errores['alertCitaHoraConPriReg'] = "Complete esta informacion";
             }
 
-            if (empty($request->hcPaConReg)) {
-                $errores['hcPaConReg'] = "Complete esta informacion";
+            if (empty($request->hcPaConPriReg)) {
+                $errores['alertHcPaConPriReg'] = "Complete esta informacion";
             }       
 
-            if ($request->nombrePa1ConReg === null || trim($request->nombrePa1ConReg) === '') {
-                $errores['nombrePa1ConReg'] = "Complete esta informacion";
-            } elseif (strlen(trim($request->nombrePa1ConReg)) < 2) {
-                $errores['nombrePa1ConReg'] = "Ingrese un nombre válido";
+            if ($request->nombrePa1ConPriReg === null || trim($request->nombrePa1ConPriReg) === '') {
+                $errores['alertNombrePa1ConPriReg'] = "Complete esta informacion";
+            } elseif (strlen(trim($request->nombrePa1ConPriReg)) < 2) {
+                $errores['alertNombrePa1ConPriReg'] = "Ingrese un nombre válido";
             }
 
-            if ($request->nombrePa2ConReg !== null && trim($request->nombrePa2ConReg) !== '') {
-                if (strlen(trim($request->nombrePa2ConReg)) < 2) {
-                    $errores['nombrePa2ConReg'] = "Ingrese un nombre válido";
+            if ($request->nombrePa2ConPriReg !== null && trim($request->nombrePa2ConPriReg) !== '') {
+                if (strlen(trim($request->nombrePa2ConPriReg)) < 2) {
+                    $errores['alertNombrePa2ConPriReg'] = "Ingrese un nombre válido";
                 }
             }
 
-            if ($request->apellidoPa1ConReg === null || trim($request->apellidoPa1ConReg) === '') {
-                $errores['apellidoPa1ConReg'] = "Complete esta informacion";
-            } elseif (strlen(trim($request->apellidoPa1ConReg)) < 2) {
-                $errores['apellidoPa1ConReg'] = "Ingrese un apellido válido";
+            if ($request->apellidoPa1ConPriReg === null || trim($request->apellidoPa1ConPriReg) === '') {
+                $errores['alertApellidoPa1ConPriReg'] = "Complete esta informacion";
+            } elseif (strlen(trim($request->apellidoPa1ConPriReg)) < 2) {
+                $errores['alertApellidoPa1ConPriReg'] = "Ingrese un apellido válido";
             }
 
-            if ($request->apellidoPa2ConReg !== null && trim($request->apellidoPa2ConReg) !== '') {
-                if (strlen(trim($request->apellidoPa2ConReg)) < 2) {
-                    $errores['apellidoPa2ConReg'] = "Ingrese un apellido válido";
+            if ($request->apellidoPa2ConPriReg !== null && trim($request->apellidoPa2ConPriReg) !== '') {
+                if (strlen(trim($request->apellidoPa2ConPriReg)) < 2) {
+                    $errores['alertApellidoPa2ConPriReg'] = "Ingrese un apellido válido";
                 }
             }
 
-            if (empty($request->sexoPaConReg)) {
-                $errores['sexoPaConReg'] = "Complete esta informacion";
+            if (empty($request->sexoPaConPriReg)) {
+                $errores['alertSexoPaConPriReg'] = "Complete esta informacion";
             }
 
-            if ($request->emailPaConReg === null || trim($request->emailPaConReg) === '') {
-                $errores['emailPaConReg'] = "Complete esta informacion";
-            } elseif (!filter_var($request->emailPaConReg, FILTER_VALIDATE_EMAIL)) {
-                $errores['emailPaConReg'] = "Ingrese una dirección de correo electrónico válida";
+            if ($request->emailPaConPriReg === null || trim($request->emailPaConPriReg) === '') {
+                $errores['alertEmailPaConPriReg'] = "Complete esta informacion";
+            } elseif (!filter_var($request->emailPaConPriReg, FILTER_VALIDATE_EMAIL)) {
+                $errores['alertEmailPaConPriReg'] = "Ingrese una dirección de correo electrónico válida";
             }
 
-            if ($request->tlfPaConReg === null || trim($request->tlfPaConReg) === '') {
-                $errores['tlfPaConReg'] = "Complete esta informacion";
+            if ($request->tlfPaConPriReg === null || trim($request->tlfPaConPriReg) === '') {
+                $errores['alertTlfPaConPriReg'] = "Complete esta informacion";
             } else {
-                $tlfLimpio = trim($request->tlfPaConReg);
+                $tlfLimpio = trim($request->tlfPaConPriReg);
                 
-                if (!preg_match('/^[1-9][0-9]{6,14}$/', $tlfLimpio)) {
-
-                    if (str_starts_with($tlfLimpio, '0')) {
-                        $errores['tlfPaConReg'] = "Ingrese el número de teléfono sin el 0 a la izquierda";
-                    } else {
-                        $errores['tlfPaConReg'] = "Ingrese un número telefónico válido (solo números, entre 7 y 15 dígitos)";
-                    }
+                if (!preg_match('/^[0-9]{7,15}$/', $tlfLimpio)) {
+                    $errores['alertTlfPaConPriReg'] = "Ingrese un número telefónico válido (solo números, entre 7 y 15 dígitos)";
                 }
             }
 
-            if ($request->dirPaConReg === null || trim($request->dirPaConReg) === '') {
-                $errores['dirPaConReg'] = "Complete esta informacion";
-            } elseif (strlen(trim($request->dirPaConReg)) < 10) {
-                $errores['dirPaConReg'] = "Ingrese una dirección más detallada (mínimo 10 caracteres)";
+            if ($request->dirPaConPriReg === null || trim($request->dirPaConPriReg) === '') {
+                $errores['alertDirPaConPriReg'] = "Complete esta informacion";
+            } elseif (strlen(trim($request->dirPaConPriReg)) < 10) {
+                $errores['alertDirPaConPriReg'] = "Ingrese una dirección más detallada (mínimo 10 caracteres)";
             }
 
-            if (empty($request->estadoPaConReg)) {
-                $errores['estadoPaConReg'] = "Complete esta informacion";
+            if (empty($request->estadoPaConPriReg)) {
+                $errores['alertEstadoPaConPriReg'] = "Complete esta informacion";
             }
 
-            if (empty($request->muniPaConReg)) {
-                $errores['muniPaConReg'] = "Complete esta informacion";
+            if (empty($request->muniPaConPriReg)) {
+                $errores['alertMuniPaConPriReg'] = "Complete esta informacion";
             }
 
-            if (empty($request->parroquiaPaConReg)) {
-                $errores['parroquiaPaConReg'] = "Complete esta informacion";
+            if (empty($request->parroquiaPaConPriReg)) {
+                $errores['alertParroquiaPaConPriReg'] = "Complete esta informacion";
             }
 
             if (!empty($errores)) {
@@ -282,28 +282,28 @@ class ConsultaController extends Controller
                 exit;
             } else {
 
-                $usuario = $request->usuConReg;
+                $usuario = $request->usuConPriReg;
 
                 $tiempoActual = new \DateTime();
                 $fechaHora = $tiempoActual->format('Y-m-d H:i:s');
-                $fechaHoraProx = new \DateTime("$request->citaFechaConReg $request->citaHoraConReg");
+                $fechaHoraProx = new \DateTime("$request->citaFechaConPriReg $request->citaHoraConPriReg");
                 $proxCita = $fechaHoraProx->format('Y-m-d H:i:s');
 
-                $consulta = Consulta::with('paciente.persona')->where('consulta_id', $request->consultaReg)->first();
+                $consulta = Consulta::with('paciente.persona')->where('consulta_id', $request->conPriReg)->first();
 
                 $consulta->medico_id = $usuario;
-                $consulta->enfermedad_id = $request->enfConReg;
+                $consulta->enfermedad_id = $request->enfConPriReg;
                 $consulta->fecha_hora = $fechaHora;
-                $consulta->peso = $request->pesoConReg;
-                $consulta->talla = $request->tallaConReg;
-                $consulta->sc = $request->scConReg;
-                $consulta->fc = $request->fcConReg;
-                $consulta->fr = $request->frConReg;
-                $consulta->ante_personal = $request->antePersoConReg;
-                $consulta->ante_familiar = $request->anteFamiConReg;
-                $consulta->sintomas = $request->signosConReg;
-                $consulta->subjetivo = $request->subjConReg;
-                $consulta->plan_trabajo = $request->planConReg;
+                $consulta->peso = $request->pesoConPriReg;
+                $consulta->talla = $request->tallaConPriReg;
+                $consulta->sc = $request->scConPriReg;
+                $consulta->fc = $request->fcConPriReg;
+                $consulta->fr = $request->frConPriReg;
+                $consulta->ante_personal = $request->antePersoConPriReg;
+                $consulta->ante_familiar = $request->anteFamiConPriReg;
+                $consulta->sintomas = $request->signosConPriReg;
+                $consulta->subjetivo = $request->subjConPriReg;
+                $consulta->plan_trabajo = $request->planConPriReg;
                 $consulta->proxima_cita = $proxCita;
                 $consulta->status = 1;
 
@@ -311,25 +311,25 @@ class ConsultaController extends Controller
 
                     $idPaciente = $consulta->paciente_id;
 
-                    if (empty($request->nombrePa2ConReg)) {
-                        $nombresPa = $request->nombrePa1ConReg;
+                    if (empty($request->nombrePa2ConPriReg)) {
+                        $nombresPa = $request->nombrePa1ConPriReg;
                     } else {
-                        $nombresPa = $request->nombrePa1ConReg.' '.$request->nombrePa2ConReg;
+                        $nombresPa = $request->nombrePa1ConPriReg.' '.$request->nombrePa2ConPriReg;
                     }
                     
-                    if (empty($request->apellidoPa2ConReg)) {
-                        $apellidosPa = $request->apellidoPa1ConReg;
+                    if (empty($request->apellidoPa2ConPriReg)) {
+                        $apellidosPa = $request->apellidoPa1ConPriReg;
                     } else {
-                        $apellidosPa = $request->apellidoPa1ConReg.' '.$request->apellidoPa2ConReg;
+                        $apellidosPa = $request->apellidoPa1ConPriReg.' '.$request->apellidoPa2ConPriReg;
                     }
                     
-                    $sexoPa = $request->sexoPaConReg;
-                    $emailPa = $request->emailPaConReg;
-                    $telfPa = $request->tlfPaConReg;
-                    $dirPa = $request->dirPaConReg;
-                    $estadoPa = $request->estadoPaConReg;
-                    $muniPa = $request->muniPaConReg;
-                    $parroquiaPa = $request->parroquiaPaConReg;
+                    $sexoPa = $request->sexoPaConPriReg;
+                    $emailPa = $request->emailPaConPriReg;
+                    $telfPa = $request->tlfPaConPriReg;
+                    $dirPa = $request->dirPaConPriReg;
+                    $estadoPa = $request->estadoPaConPriReg;
+                    $muniPa = $request->muniPaConPriReg;
+                    $parroquiaPa = $request->parroquiaPaConPriReg;
 
                     $paciente = Paciente::where('paciente_id', $idPaciente)->with('persona')->first();
 
@@ -348,10 +348,10 @@ class ConsultaController extends Controller
                         $consultaInter = new Consulta;
 
                         $consultaInter->paciente_id = $paciente->paciente_id;
-                        $consultaInter->enfermedad_id = $request->enfConReg;
-                        $consultaInter->ante_personal = $request->antePersoConReg;
-                        $consultaInter->ante_familiar = $request->anteFamiConReg;
-                        $consultaInter->sintomas = $request->signosConReg;
+                        $consultaInter->enfermedad_id = $request->enfConPriReg;
+                        $consultaInter->ante_personal = $request->antePersoConPriReg;
+                        $consultaInter->ante_familiar = $request->anteFamiConPriReg;
+                        $consultaInter->sintomas = $request->signosConPriReg;
                         $consultaInter->tipo = 2;
                         $consultaInter->fecha_hora = $proxCita;
                         $consultaInter->status = 0;
@@ -421,150 +421,150 @@ class ConsultaController extends Controller
 
             $errores = [];
 
-            if (empty($request->enfConReg)) {
-                $errores['enfConReg'] = "Complete esta informacion";
+            if (empty($request->enfConControlReg)) {
+                $errores['alertEnfConControlReg'] = "Complete esta informacion";
             }
 
-            if ($request->pesoConReg === null || $request->pesoConReg === '') {
-                $errores['pesoConReg'] = "Complete esta informacion";
-            } elseif (!is_numeric($request->pesoConReg) || $request->pesoConReg <= 0) {
-                $errores['pesoConReg'] = "Ingrese un valor numérico válido y mayor a 0";
+            if ($request->pesoConControlReg === null || $request->pesoConControlReg === '') {
+                $errores['alertPesoConControlReg'] = "Complete esta informacion";
+            } elseif (!is_numeric($request->pesoConControlReg) || $request->pesoConControlReg <= 0) {
+                $errores['alertPesoConControlReg'] = "Ingrese un valor numérico válido y mayor a 0";
             }
 
-            if ($request->tallaConReg === null || $request->tallaConReg === '') {
-                $errores['tallaConReg'] = "Complete esta informacion";
-            } elseif (!is_numeric($request->tallaConReg) || $request->tallaConReg <= 0) {
-                $errores['tallaConReg'] = "Ingrese un valor numérico válido y mayor a 0";
+            if ($request->tallaConControlReg === null || $request->tallaConControlReg === '') {
+                $errores['alertTallaConControlReg'] = "Complete esta informacion";
+            } elseif (!is_numeric($request->tallaConControlReg) || $request->tallaConControlReg <= 0) {
+                $errores['alertTallaConControlReg'] = "Ingrese un valor numérico válido y mayor a 0";
             }
 
-            if ($request->scConReg === null || $request->scConReg === '') {
-                $errores['scConReg'] = "Complete esta informacion";
-            } elseif (!is_numeric($request->scConReg) || $request->scConReg <= 0) {
-                $errores['scConReg'] = "Ingrese un valor numérico válido y mayor a 0";
+            if ($request->scConControlReg === null || $request->scConControlReg === '') {
+                $errores['alertScConControlReg'] = "Complete esta informacion";
+            } elseif (!is_numeric($request->scConControlReg) || $request->scConControlReg <= 0) {
+                $errores['alertScConControlReg'] = "Ingrese un valor numérico válido y mayor a 0";
             }
 
-            if ($request->fcConReg === null || $request->fcConReg === '') {
-                $errores['fcConReg'] = "Complete esta informacion";
-            } elseif (!is_numeric($request->fcConReg) || $request->fcConReg < 0) {
-                $errores['fcConReg'] = "Ingrese un valor numérico válido";
+            if ($request->fcConControlReg === null || $request->fcConControlReg === '') {
+                $errores['alertFcConControlReg'] = "Complete esta informacion";
+            } elseif (!is_numeric($request->fcConControlReg) || $request->fcConControlReg < 0) {
+                $errores['alertFcConControlReg'] = "Ingrese un valor numérico válido";
             }
 
-            if ($request->frConReg === null || $request->frConReg === '') {
-                $errores['frConReg'] = "Complete esta informacion";
-            } elseif (!is_numeric($request->frConReg) || $request->frConReg < 0) {
-                $errores['frConReg'] = "Ingrese un valor numérico válido";
+            if ($request->frConControlReg === null || $request->frConControlReg === '') {
+                $errores['alertFrConControlReg'] = "Complete esta informacion";
+            } elseif (!is_numeric($request->frConControlReg) || $request->frConControlReg < 0) {
+                $errores['alertFrConControlReg'] = "Ingrese un valor numérico válido";
             }
 
-            if ($request->antePersoConReg === null || trim($request->antePersoConReg) === '') {
-                $errores['antePersoConReg'] = "Complete esta informacion";
-            } elseif (strlen($request->antePersoConReg) > 5000) {
-                $errores['antePersoConReg'] = "El texto es demasiado largo (máximo 5000 caracteres)";
+            if ($request->antePersoConControlReg === null || trim($request->antePersoConControlReg) === '') {
+                $errores['alertAntePersoConControlReg'] = "Complete esta informacion";
+            } elseif (strlen($request->antePersoConControlReg) > 5000) {
+                $errores['alertAntePersoConControlReg'] = "El texto es demasiado largo (máximo 5000 caracteres)";
             }
 
-            if ($request->anteFamiConReg === null || trim($request->anteFamiConReg) === '') {
-                $errores['anteFamiConReg'] = "Complete esta informacion";
-            } elseif (strlen($request->anteFamiConReg) > 5000) {
-                $errores['anteFamiConReg'] = "El texto es demasiado largo (máximo 5000 caracteres)";
+            if ($request->anteFamiConControlReg === null || trim($request->anteFamiConControlReg) === '') {
+                $errores['alertAnteFamiConControlReg'] = "Complete esta informacion";
+            } elseif (strlen($request->anteFamiConControlReg) > 5000) {
+                $errores['alertAnteFamiConControlReg'] = "El texto es demasiado largo (máximo 5000 caracteres)";
             }
 
-            if ($request->signosConReg === null || trim($request->signosConReg) === '') {
-                $errores['signosConReg'] = "Complete esta informacion";
-            } elseif (strlen($request->signosConReg) > 5000) {
-                $errores['signosConReg'] = "El texto es demasiado largo (máximo 5000 caracteres)";
+            if ($request->signosConControlReg === null || trim($request->signosConControlReg) === '') {
+                $errores['alertSignosConControlReg'] = "Complete esta informacion";
+            } elseif (strlen($request->signosConControlReg) > 5000) {
+                $errores['alertSignosConControlReg'] = "El texto es demasiado largo (máximo 5000 caracteres)";
             }
 
-            if ($request->subjConReg === null || trim($request->subjConReg) === '') {
-                $errores['subjConReg'] = "Complete esta informacion";
-            } elseif (strlen($request->subjConReg) > 5000) {
-                $errores['subjConReg'] = "El texto es demasiado largo (máximo 5000 caracteres)";
+            if ($request->subjConControlReg === null || trim($request->subjConControlReg) === '') {
+                $errores['alertSubjConControlReg'] = "Complete esta informacion";
+            } elseif (strlen($request->subjConControlReg) > 5000) {
+                $errores['alertSubjConControlReg'] = "El texto es demasiado largo (máximo 5000 caracteres)";
             }
 
-            if ($request->planConReg === null || trim($request->planConReg) === '') {
-                $errores['planConReg'] = "Complete esta informacion";
-            } elseif (strlen($request->planConReg) > 5000) {
-                $errores['planConReg'] = "El texto es demasiado largo (máximo 5000 caracteres)";
+            if ($request->planConControlReg === null || trim($request->planConControlReg) === '') {
+                $errores['alertPlanConControlReg'] = "Complete esta informacion";
+            } elseif (strlen($request->planConControlReg) > 5000) {
+                $errores['alertPlanConControlReg'] = "El texto es demasiado largo (máximo 5000 caracteres)";
             }
 
-            if (empty($request->citaFechaConReg)) {
-                $errores['citaFechaConReg'] = "Complete esta informacion";
+            if (empty($request->citaFechaConControlReg)) {
+                $errores['alertCitaFechaConControlReg'] = "Complete esta informacion";
             }
 
-            $fechaAgendada = new \DateTime($request->citaFechaConReg);
+            $fechaAgendada = new \DateTime($request->citaFechaConControlReg);
             $fechaActual = new \DateTime();
 
             if ($fechaAgendada <= $fechaActual) {
-                $errores['citaFechaConReg'] = "La fecha debe ser después de la actual";
+                $errores['alertCitaFechaConControlReg'] = "La fecha debe ser después de la actual";
             }
 
-            if (empty($request->citaHoraConReg)) {
-                $errores['citaHoraConReg'] = "Complete esta informacion";
+            if (empty($request->citaHoraConControlReg)) {
+                $errores['alertCitaHoraConControlReg'] = "Complete esta informacion";
             }
 
-            if (empty($request->hcPaConReg)) {
-                $errores['hcPaConReg'] = "Complete esta informacion";
+            if (empty($request->hcPaConControlReg)) {
+                $errores['alertHcPaConControlReg'] = "Complete esta informacion";
             }
 
-            if ($request->nombrePa1ConReg === null || trim($request->nombrePa1ConReg) === '') {
-                $errores['nombrePa1ConReg'] = "Complete esta informacion";
-            } elseif (strlen(trim($request->nombrePa1ConReg)) < 2) {
-                $errores['nombrePa1ConReg'] = "Ingrese un nombre válido";
+            if ($request->nombrePa1ConControlReg === null || trim($request->nombrePa1ConControlReg) === '') {
+                $errores['alertNombrePa1ConControlReg'] = "Complete esta informacion";
+            } elseif (strlen(trim($request->nombrePa1ConControlReg)) < 2) {
+                $errores['alertNombrePa1ConControlReg'] = "Ingrese un nombre válido";
             }
 
-            if ($request->nombrePa2ConReg !== null && trim($request->nombrePa2ConReg) !== '') {
-                if (strlen(trim($request->nombrePa2ConReg)) < 2) {
-                    $errores['nombrePa2ConReg'] = "Ingrese un nombre válido";
+            if ($request->nombrePa2ConControlReg !== null && trim($request->nombrePa2ConControlReg) !== '') {
+                if (strlen(trim($request->nombrePa2ConControlReg)) < 2) {
+                    $errores['alertNombrePa2ConControlReg'] = "Ingrese un nombre válido";
                 }
             }
 
-            if ($request->apellidoPa1ConReg === null || trim($request->apellidoPa1ConReg) === '') {
-                $errores['apellidoPa1ConReg'] = "Complete esta informacion";
-            } elseif (strlen(trim($request->apellidoPa1ConReg)) < 2) {
-                $errores['apellidoPa1ConReg'] = "Ingrese un apellido válido";
+            if ($request->apellidoPa1ConControlReg === null || trim($request->apellidoPa1ConControlReg) === '') {
+                $errores['alertApellidoPa1ConControlReg'] = "Complete esta informacion";
+            } elseif (strlen(trim($request->apellidoPa1ConControlReg)) < 2) {
+                $errores['alertApellidoPa1ConControlReg'] = "Ingrese un apellido válido";
             }
 
-            if ($request->apellidoPa2ConReg !== null && trim($request->apellidoPa2ConReg) !== '') {
-                if (strlen(trim($request->apellidoPa2ConReg)) < 2) {
-                    $errores['apellidoPa2ConReg'] = "Ingrese un apellido válido";
+            if ($request->apellidoPa2ConControlReg !== null && trim($request->apellidoPa2ConControlReg) !== '') {
+                if (strlen(trim($request->apellidoPa2ConControlReg)) < 2) {
+                    $errores['alertApellidoPa2ConControlReg'] = "Ingrese un apellido válido";
                 }
             }
 
-            if (empty($request->sexoPaConReg)) {
-                $errores['sexoPaConReg'] = "Complete esta informacion";
+            if (empty($request->sexoPaConControlReg)) {
+                $errores['alertSexoPaConControlReg'] = "Complete esta informacion";
             }
 
-            if ($request->emailPaConReg === null || trim($request->emailPaConReg) === '') {
-                $errores['emailPaConReg'] = "Complete esta informacion";
-            } elseif (!filter_var($request->emailPaConReg, FILTER_VALIDATE_EMAIL)) {
-                $errores['emailPaConReg'] = "Ingrese una dirección de correo electrónico válida";
+            if ($request->emailPaConControlReg === null || trim($request->emailPaConControlReg) === '') {
+                $errores['alertEmailPaConControlReg'] = "Complete esta informacion";
+            } elseif (!filter_var($request->emailPaConControlReg, FILTER_VALIDATE_EMAIL)) {
+                $errores['alertEmailPaConControlReg'] = "Ingrese una dirección de correo electrónico válida";
             }
 
-            if ($request->tlfPaConReg === null || trim($request->tlfPaConReg) === '') {
-                $errores['tlfPaConReg'] = "Complete esta informacion";
+            if ($request->tlfPaConControlReg === null || trim($request->tlfPaConControlReg) === '') {
+                $errores['alertTlfPaConControlReg'] = "Complete esta informacion";
             } else {
-                $tlfLimpio = trim($request->tlfPaConReg);
+                $tlfLimpio = trim($request->tlfPaConControlReg);
                 
                 if (!preg_match('/^[0-9]{7,15}$/', $tlfLimpio)) {
-                    $errores['tlfPaConReg'] = "Ingrese un número telefónico válido (solo números, entre 7 y 15 dígitos)";
+                    $errores['alertTlfPaConControlReg'] = "Ingrese un número telefónico válido (solo números, entre 7 y 15 dígitos)";
                 }
             }
 
 
-            if ($request->dirPaConReg === null || trim($request->dirPaConReg) === '') {
-                $errores['dirPaConReg'] = "Complete esta informacion";
-            } elseif (strlen(trim($request->dirPaConReg)) < 10) {
-                $errores['dirPaConReg'] = "Ingrese una dirección más detallada (mínimo 10 caracteres)";
+            if ($request->dirPaConControlReg === null || trim($request->dirPaConControlReg) === '') {
+                $errores['alertDirPaConControlReg'] = "Complete esta informacion";
+            } elseif (strlen(trim($request->dirPaConControlReg)) < 10) {
+                $errores['alertDirPaConControlReg'] = "Ingrese una dirección más detallada (mínimo 10 caracteres)";
             }
 
-            if (empty($request->estadoPaConReg)) {
-                $errores['estadoPaConReg'] = "Complete esta informacion";
+            if (empty($request->estadoPaConControlReg)) {
+                $errores['alertEstadoPaConControlReg'] = "Complete esta informacion";
             }
 
-            if (empty($request->muniPaConReg)) {
-                $errores['muniPaConReg'] = "Complete esta informacion";
+            if (empty($request->muniPaConControlReg)) {
+                $errores['alertMuniPaConControlReg'] = "Complete esta informacion";
             }
 
-            if (empty($request->parroquiaPaConReg)) {
-                $errores['parroquiaPaConReg'] = "Complete esta informacion";
+            if (empty($request->parroquiaPaConControlReg)) {
+                $errores['alertParroquiaPaConControlReg'] = "Complete esta informacion";
             }
 
             if (!empty($errores)) {
@@ -601,28 +601,28 @@ class ConsultaController extends Controller
                 }
             }
 
-            $usuario = $request->usuConReg;
+            $usuario = $request->usuConControlReg;
 
             $tiempoActual = new \DateTime();
             $fechaHora = $tiempoActual->format('Y-m-d H:i:s');
-            $fechaHoraProx = new \DateTime("$request->citaFechaConReg $request->citaHoraConReg");
+            $fechaHoraProx = new \DateTime("$request->citaFechaConControlReg $request->citaHoraConControlReg");
             $proxCita = $fechaHoraProx->format('Y-m-d H:i:s');
 
-            $consulta = Consulta::with('paciente.persona')->where('consulta_id', $request->consultaReg)->first();
+            $consulta = Consulta::with('paciente.persona')->where('consulta_id', $request->conControlReg)->first();
 
             $consulta->medico_id = $usuario;
-            $consulta->enfermedad_id = $request->enfConReg;
+            $consulta->enfermedad_id = $request->enfConControlReg;
             $consulta->fecha_hora = $fechaHora;
-            $consulta->peso = $request->pesoConReg;
-            $consulta->talla = $request->tallaConReg;
-            $consulta->sc = $request->scConReg;
-            $consulta->fc = $request->fcConReg;
-            $consulta->fr = $request->frConReg;
-            $consulta->ante_personal = $request->antePersoConReg;
-            $consulta->ante_familiar = $request->anteFamiConReg;
-            $consulta->sintomas = $request->signosConReg;
-            $consulta->subjetivo = $request->subjConReg;
-            $consulta->plan_trabajo = $request->planConReg;
+            $consulta->peso = $request->pesoConControlReg;
+            $consulta->talla = $request->tallaConControlReg;
+            $consulta->sc = $request->scConControlReg;
+            $consulta->fc = $request->fcConControlReg;
+            $consulta->fr = $request->frConControlReg;
+            $consulta->ante_personal = $request->antePersoConControlReg;
+            $consulta->ante_familiar = $request->anteFamiConControlReg;
+            $consulta->sintomas = $request->signosConControlReg;
+            $consulta->subjetivo = $request->subjConControlReg;
+            $consulta->plan_trabajo = $request->planConControlReg;
             $consulta->proxima_cita = $proxCita;
             $consulta->status = 1;
 
@@ -630,15 +630,15 @@ class ConsultaController extends Controller
 
                 $idPaciente = $consulta->paciente_id;
 
-                $nombresPa = $request->nombrePa1ConReg.' '.$request->nombrePa2ConReg;
-                $apellidosPa = $request->apellidoPa1ConReg.' '.$request->apellidoPa2ConReg;
-                $sexoPa = $request->sexoPaConReg;
-                $emailPa = $request->emailPaConReg;
-                $telfPa = $request->tlfPaConReg;
-                $dirPa = $request->dirPaConReg;
-                $estadoPa = $request->estadoPaConReg;
-                $muniPa = $request->muniPaConReg;
-                $parroquiaPa = $request->parroquiaPaConReg;
+                $nombresPa = $request->nombrePa1ConControlReg.' '.$request->nombrePa2ConControlReg;
+                $apellidosPa = $request->apellidoPa1ConControlReg.' '.$request->apellidoPa2ConControlReg;
+                $sexoPa = $request->sexoPaConControlReg;
+                $emailPa = $request->emailPaConControlReg;
+                $telfPa = $request->tlfPaConControlReg;
+                $dirPa = $request->dirPaConControlReg;
+                $estadoPa = $request->estadoPaConControlReg;
+                $muniPa = $request->muniPaConControlReg;
+                $parroquiaPa = $request->parroquiaPaConControlReg;
 
                 $paciente = Paciente::where('paciente_id', $idPaciente)->with('persona')->first();
 
@@ -676,7 +676,7 @@ class ConsultaController extends Controller
                                 'paciente_id' => $paciente->paciente_id,
                                 'consulta_id' => $consulta->consulta_id,
                                 'protocolo_id' => $protocolo,
-                                'medico_id' => $request->usuConReg,
+                                'medico_id' => $request->usuConControlReg,
                                 'medicina_id' => $medicina,
                                 'tratamiento_id' => $tratamiento->tratamiento_id,
                                 'via_admin' => $via,
@@ -688,10 +688,10 @@ class ConsultaController extends Controller
                     $consultaInter = new Consulta;
 
                     $consultaInter->paciente_id = $paciente->paciente_id;
-                    $consultaInter->enfermedad_id = $request->enfConReg;
-                    $consultaInter->ante_personal = $request->antePersoConReg;
-                    $consultaInter->ante_familiar = $request->anteFamiConReg;
-                    $consultaInter->sintomas = $request->signosConReg;
+                    $consultaInter->enfermedad_id = $request->enfConControlReg;
+                    $consultaInter->ante_personal = $request->antePersoConControlReg;
+                    $consultaInter->ante_familiar = $request->anteFamiConControlReg;
+                    $consultaInter->sintomas = $request->signosConControlReg;
                     $consultaInter->tipo = 2;
                     $consultaInter->fecha_hora = $proxCita;
                     $consultaInter->status = 0;
@@ -756,6 +756,68 @@ class ConsultaController extends Controller
 
         if ($aud->save()) {
             return response()->json($detalles);
+        }
+    }
+
+    public function RegAlta (Request $request) {
+        try {
+            DB::beginTransaction();
+
+            $errores = [];
+
+            if ($request->justAlta === null || trim($request->justAlta) === '') {
+                $errores['justAlta'] = "Complete esta informacion";
+            } elseif (strlen($request->justAlta) > 5000) {
+                $errores['justAlta'] = "El texto es demasiado largo (máximo 5000 caracteres)";
+            }
+
+            if (!empty($errores)) {
+                return response()->json([
+                    "status" => "error",
+                    "errores" => $errores,
+                    "mensaje" => "Complete la informacion correctamente"
+                ]);
+                exit;
+            } else {
+
+                $usuario = $request->usuAlta;
+                $idCita = $request->conAlta;
+
+                $cita = Cita::with('consulta.paciente.persona', 'consulta.enfermedad')->where('cita_id', $idCita)->first();
+
+                $paciente = $cita->consulta->paciente->persona->nombres.' '.$cita->consulta->paciente->persona->apellidos;
+                $cita->consulta->status = 2;
+                $cita->consulta->medico_id = $usuario;
+                $cita->consulta->plan_trabajo = 'Se le asigna el alta al Paciente. Motivo: '.$request->justAlta;
+
+                if ($cita->consulta->save()) {
+                    DB::commit();
+
+
+                    // Guardar para auditar
+                    $aud = new Auditoria;
+                    $aud->descripcion = 'Asigno el alta al paciente'.$paciente;
+                    $aud->modulo = 'Consultas Medicas';
+                    $aud->id_usuario = $usuario;
+                    $aud->accion = "Alta";
+
+                    if ($aud->save()) {
+                        return response()->json([
+                            'status' => 'exito', 
+                            'mensaje' => 'Se ha asignado el alta exitosamente'
+                        ]);
+                    }
+                }
+
+            }
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return response()->json([
+                'status' => 'error',
+                'mensaje' => 'Error de servidor o base de datos: '. $e->getMessage()
+            ]);
         }
     }
 }

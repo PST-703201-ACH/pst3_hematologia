@@ -84,13 +84,21 @@
         <div class="clinical-history-timeline" data-consultation-list>
             @foreach($consultations as $consultation)
                 @php
+
+                    $statusCon = match ((int) $consultation->status) {
+                        1 => '<span class="text-warning font-weight-bold">Atendida</span>',
+                        0 => '<span class="text-danger font-weight-bold">Sin atender</span>',
+                        2 => '<span class="text-success font-weight-bold">Alta asignada</span>',
+                        default => '<span class="text-muted">Sin registro</span>',
+                    };
+
                     $protocols = $protocolsByConsultation->get($consultation->consulta_id, []);
                     $fieldsByCard = [
                         'Diagnóstico y signos vitales' => [
                             'icon' => 'fas fa-heartbeat',
                             'fields' => [
                                 'Enfermedad' => $consultation->enfermedad?->descripcion,
-                                'Estado de consulta' => $consultation->status,
+                                'Estado de consulta' => $statusCon,
                                 'Peso' => $consultation->peso,
                                 'Talla' => $consultation->talla,
                                 'Superficie corporal' => $consultation->sc,
@@ -141,8 +149,15 @@
                                         @foreach($card['fields'] as $label => $value)
                                             <div class="clinical-history-field">
                                                 <dt>{{ $label }}</dt>
-                                                <dd>{{ $value !== null && $value !== '' ? $value : 'No registrado' }}</dd>
+                                                <dd>
+                                                    @if($label === 'Estado de consulta')
+                                                        {!! $value !!}
+                                                    @else
+                                                        {{ $value !== null && $value !== '' ? $value : 'No registrado' }}
+                                                    @endif
+                                                </dd>
                                             </div>
+
                                         @endforeach
                                     </dl>
                                 </div>

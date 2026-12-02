@@ -36,8 +36,13 @@ document.addEventListener('DOMContentLoaded', function () {
         intercambiarVista('seccion-pacientes_listados');
     });
 
-    document.getElementById('btnSalirConReg').addEventListener('click', function () {
-        document.getElementById('formRegCon').reset();
+    document.getElementById('btnSalirConPriReg').addEventListener('click', function () {
+        document.getElementById('formRegConPri').reset();
+        intercambiarVista('seccion-consultas');
+    });
+
+    document.getElementById('btnSalirConControlReg').addEventListener('click', function () {
+        document.getElementById('formRegConControl').reset();
         intercambiarVista('seccion-consultas');
     });
 });

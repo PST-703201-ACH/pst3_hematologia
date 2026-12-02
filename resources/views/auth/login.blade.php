@@ -15,7 +15,7 @@
     <div class="card card-outline card-primary shadow-lg">
         <div class="card-body login-card-body rounded">
             <div class="text-center mb-4">
-                <img src="{{ asset('assets/images/logo.png') }}" alt="Logo" height="100" width="100" class="mb-2 rounded-circle bg-white p-1 shadow-sm" style="object-fit: contain;">
+                <img src="{{ asset('assets/images/logo.jpeg') }}" alt="Logo" height="100" width="100" class="mb-2 rounded-circle bg-white p-1 shadow-sm" style="object-fit: contain;">
                 <h4 class="font-weight-bold text-dark">Iniciar sesión</h4>
             </div>
 

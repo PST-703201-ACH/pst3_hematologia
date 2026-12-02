@@ -57,6 +57,7 @@
                 </div>
 
                 @include('medico.consultas.ver')
+                @include('medico.consultas.alta')
             </div>
         </section>
     </div>
