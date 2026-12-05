@@ -47,6 +47,7 @@
 }
 
 .clinical-history-search {
+    min-width: 0;
     padding: 1rem;
     border: 1px solid #e1e8f0;
     border-radius: 0.5rem;
@@ -88,6 +89,7 @@
 
 .clinical-history-results {
     display: grid;
+    min-width: 0;
     gap: 0.55rem;
 }
 
@@ -96,6 +98,8 @@
     align-items: center;
     gap: 0.7rem;
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
     padding: 0.7rem;
     border: 1px solid transparent;
     border-radius: 0.45rem;
@@ -134,17 +138,18 @@
 .clinical-history-option-copy {
     display: flex;
     min-width: 0;
+    flex: 1 1 0%;
     flex-direction: column;
     gap: 0.18rem;
 }
 
 .clinical-history-option-name {
-    overflow: hidden;
+    min-width: 0;
     color: #263d58;
-    font-size: 0.82rem;
+    font-size: 0.76rem;
     font-weight: 700;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
 }
 
 .clinical-history-option-hc {
@@ -411,6 +416,38 @@
     padding-left: 1.25rem;
 }
 
+.clinical-history-consultation-tools {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.9rem;
+}
+
+.clinical-history-consultation-filter {
+    width: min(100%, 22rem);
+}
+
+.clinical-history-consultation-filter label {
+    margin-bottom: 0.35rem;
+    color: #51647b;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.clinical-history-consultation-count {
+    padding-bottom: 0.35rem;
+    color: #687b91;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.clinical-history-consultation-empty {
+    padding: 0.9rem 0;
+    font-size: 0.82rem;
+}
+
 .clinical-history-timeline::before {
     position: absolute;
     top: 0.5rem;
@@ -514,6 +551,11 @@
 
     .clinical-history-fields {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .clinical-history-consultation-tools {
+        align-items: flex-start;
+        flex-direction: column;
     }
 
     .clinical-history-field:nth-last-child(-n + 2) {

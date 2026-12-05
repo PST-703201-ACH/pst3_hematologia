@@ -43,11 +43,14 @@ class HistoriaClinicaController extends Controller
 
         $total = (clone $query)->count();
         $patients = $query->orderBy('hc')->limit(self::SEARCH_LIMIT)->get();
-
-        return response()->json([
+        // la historia se cargan con los daots de la persona, no con los datos de la consulta, para evitar depender de tablas opcionales ausentes en algunas instalaciones y de esquemas desechables.
+        // y se carga la información de la persona para mostrar el nombre completo del paciente.
+        // y se listan según su número de historia clínica (hc) para que la búsqueda sea más intuitiva y rápida.
+        // si se actuliza el numero de historia clínica (hc) de un paciente, se debe actualizar también en la tabla de paciente para que la búsqueda siga funcionando correctamente.
+        return response()->json([ 
             'data' => $patients->map(fn (Paciente $patient): array => [
                 'paciente_id' => $patient->paciente_id,
-                'hc' => $patient->hc,
+                'hc' => $patient->hc, // actualizar el número de historia clínica (hc) en la tabla de paciente si se actualiza en la tabla de persona
                 'nombre' => trim(($patient->persona?->nombres ?? '') . ' ' . ($patient->persona?->apellidos ?? '')),
                 'status' => $patient->status,
             ])->values(),

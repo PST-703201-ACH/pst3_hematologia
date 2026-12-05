@@ -29,6 +29,9 @@
         let patientsRequest = null;
         let patientsRequestId = 0;
         let detailRequestId = 0;
+        let consultationRecords = [];
+
+        const consultationPageSize = 5;
 
         const setError = (message) => {
             errorMessage.textContent = message;
@@ -67,6 +70,67 @@
 
             empty.append(icon, heading, description);
             detailContainer.replaceChildren(empty);
+        };
+
+        const parseConsultationDate = (value) => {
+            const match = value.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2}))?$/);
+            if (!match) {
+                return null;
+            }
+
+            const [, dayText, monthText, yearText, hourText = '00', minuteText = '00'] = match;
+            const day = Number(dayText);
+            const month = Number(monthText);
+            const year = Number(yearText);
+            const hour = Number(hourText);
+            const minute = Number(minuteText);
+            const date = new Date(0);
+            date.setUTCFullYear(year, month - 1, day);
+            date.setUTCHours(hour, minute, 0, 0);
+
+            if (
+                month < 1 || month > 12 || day < 1 || hour > 23 || minute > 59
+                || date.getUTCFullYear() !== year
+                || date.getUTCMonth() !== month - 1
+                || date.getUTCDate() !== day
+            ) {
+                return null;
+            }
+
+            return {
+                timestamp: date.getTime(),
+                dayKey: `${yearText}-${monthText}-${dayText}`
+            };
+        };
+
+        // El orden se calcula en el navegador usando la fecha visible del registro.
+        const sortConsultationsByDate = () => {
+            const list = detailContainer.querySelector('[data-consultation-list]');
+            if (!list) {
+                consultationRecords = [];
+                return;
+            }
+
+            consultationRecords = [...list.querySelectorAll('[data-consultation-item]')]
+                .map((visit, index) => ({
+                    visit,
+                    date: parseConsultationDate(visit.querySelector('[data-consultation-date]')?.textContent.trim() || ''),
+                    index
+                }))
+                .sort((left, right) => {
+                    if (!left.date && !right.date) {
+                        return left.index - right.index;
+                    }
+                    if (!left.date) {
+                        return 1;
+                    }
+                    if (!right.date) {
+                        return -1;
+                    }
+                    return right.date.timestamp - left.date.timestamp || left.index - right.index;
+                });
+
+            consultationRecords.forEach(({ visit }) => list.append(visit));
         };
 
         const renderResults = (patients, total) => {
@@ -111,24 +175,38 @@
 
         const setConsultationPage = (page) => {
             const pagination = detailContainer.querySelector('[data-consultation-pagination]');
-            const visits = [...detailContainer.querySelectorAll('[data-consultation-item]')];
-            if (!pagination || visits.length === 0) {
+            const dateFilter = detailContainer.querySelector('[data-consultation-date-filter]')?.value || '';
+            const pageStatus = pagination?.querySelector('[data-page-status]');
+            const previousButton = pagination?.querySelector('[data-consultation-page="previous"]');
+            const nextButton = pagination?.querySelector('[data-consultation-page="next"]');
+            if (!pagination || !pageStatus || !previousButton || !nextButton || consultationRecords.length === 0) {
                 return;
             }
 
-            const pageSize = 5;
-            const pageCount = Number(pagination.dataset.pageCount);
+            const filteredRecords = consultationRecords.filter(({ date }) => !dateFilter || date?.dayKey === dateFilter);
+            const pageCount = Math.max(1, Math.ceil(filteredRecords.length / consultationPageSize));
             const currentPage = Math.min(Math.max(page, 1), pageCount);
-            const firstIndex = (currentPage - 1) * pageSize;
+            const firstIndex = (currentPage - 1) * consultationPageSize;
+            const visibleRecords = new Set(filteredRecords.slice(firstIndex, firstIndex + consultationPageSize));
 
-            visits.forEach((visit, index) => {
-                visit.hidden = index < firstIndex || index >= firstIndex + pageSize;
+            consultationRecords.forEach((record) => {
+                record.visit.hidden = !visibleRecords.has(record);
             });
 
-            pagination.querySelector('[data-page-status]').textContent = `Página ${currentPage} de ${pageCount}`;
-            pagination.querySelector('[data-consultation-page="previous"]').disabled = currentPage === 1;
-            pagination.querySelector('[data-consultation-page="next"]').disabled = currentPage === pageCount;
+            pageStatus.textContent = `Página ${currentPage} de ${pageCount}`;
+            previousButton.disabled = currentPage === 1;
+            nextButton.disabled = currentPage === pageCount;
             pagination.dataset.currentPage = String(currentPage);
+            pagination.hidden = filteredRecords.length <= consultationPageSize;
+            const emptyMessage = detailContainer.querySelector('[data-consultation-empty]');
+            if (emptyMessage) {
+                emptyMessage.hidden = filteredRecords.length > 0;
+            }
+
+            const count = detailContainer.querySelector('[data-consultation-count]');
+            if (count) {
+                count.textContent = `${filteredRecords.length} ${filteredRecords.length === 1 ? 'consulta' : 'consultas'}`;
+            }
         };
 
         const selectPatient = async (patientId) => {
@@ -153,6 +231,7 @@
                 const detailHtml = await response.text();
                 if (requestId === detailRequestId) {
                     detailContainer.innerHTML = detailHtml;
+                    sortConsultationsByDate();
                     setConsultationPage(1);
                 }
             } catch (error) {
@@ -293,6 +372,22 @@
                 const pagination = detailContainer.querySelector('[data-consultation-pagination]');
                 const currentPage = Number(pagination.dataset.currentPage || 1);
                 setConsultationPage(currentPage + (pageButton.dataset.consultationPage === 'next' ? 1 : -1));
+                return;
+            }
+
+            const clearDateButton = event.target.closest('[data-consultation-date-clear]');
+            if (clearDateButton) {
+                const dateFilter = detailContainer.querySelector('[data-consultation-date-filter]');
+                if (dateFilter) {
+                    dateFilter.value = '';
+                    setConsultationPage(1);
+                }
+            }
+        });
+
+        detailContainer.addEventListener('change', (event) => {
+            if (event.target.matches('[data-consultation-date-filter]')) {
+                setConsultationPage(1);
             }
         });
     });

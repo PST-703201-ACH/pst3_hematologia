@@ -8,8 +8,6 @@
     $age = $persona?->fecha_nacimiento
         ? \Illuminate\Support\Carbon::parse($persona->fecha_nacimiento)->age . ' años'
         : 'No registrada';
-    $consultationsPerPage = 5;
-    $consultationPages = (int) ceil($consultations->count() / $consultationsPerPage);
 @endphp
 
 <div class="clinical-history-profile">
@@ -81,6 +79,28 @@
     @if($consultations->isEmpty())
         <p class="text-muted mb-0">No hay consultas registradas para este paciente.</p>
     @else
+        <div class="clinical-history-consultation-tools">
+            <div class="clinical-history-consultation-filter">
+                <label for="buscarConsultasFecha">Buscar consultas por fecha</label>
+                <div class="input-group">
+                    <input
+                        type="date"
+                        class="form-control"
+                        id="buscarConsultasFecha"
+                        data-consultation-date-filter
+                        aria-describedby="ayudaBuscarConsultasFecha"
+                    >
+                    <div class="input-group-append">
+                        <button type="button" class="btn btn-outline-secondary" data-consultation-date-clear>
+                            Limpiar
+                        </button>
+                    </div>
+                </div>
+                <small class="form-text text-muted" id="ayudaBuscarConsultasFecha">Selecciona una fecha para filtrar las consultas.</small>
+            </div>
+            <span class="clinical-history-consultation-count" data-consultation-count aria-live="polite"></span>
+        </div>
+
         <div class="clinical-history-timeline" data-consultation-list>
             @foreach($consultations as $consultation)
                 @php
@@ -134,7 +154,7 @@
                 @endphp
                 <article class="clinical-history-visit" data-consultation-item>
                     <div class="clinical-history-visit-head">
-                        <strong>{{ $consultation->fecha_hora ? \Illuminate\Support\Carbon::parse($consultation->fecha_hora)->format('d/m/Y H:i') : 'Sin fecha' }}</strong>
+                        <strong><time data-consultation-date>{{ $consultation->fecha_hora ? \Illuminate\Support\Carbon::parse($consultation->fecha_hora)->format('d/m/Y H:i') : 'Sin fecha' }}</time></strong>
                         <span class="badge badge-info">Tipo {{ $consultation->tipo ?? 'No registrado' }}</span>
                     </div>
                     <div class="clinical-history-cards">
@@ -168,16 +188,17 @@
             @endforeach
         </div>
 
-        @if($consultationPages > 1)
-            <nav class="clinical-history-pagination" aria-label="Paginación de consultas" data-consultation-pagination data-page-count="{{ $consultationPages }}">
-                <button type="button" class="btn btn-outline-primary btn-sm" data-consultation-page="previous" disabled>
-                    <i class="fas fa-chevron-left mr-1" aria-hidden="true"></i>Anterior
-                </button>
-                <span class="clinical-history-pagination-status" aria-live="polite" data-page-status>Página 1 de {{ $consultationPages }}</span>
-                <button type="button" class="btn btn-outline-primary btn-sm" data-consultation-page="next">
-                    Siguiente<i class="fas fa-chevron-right ml-1" aria-hidden="true"></i>
-                </button>
-            </nav>
-        @endif
+        <p class="clinical-history-consultation-empty text-muted mb-0" data-consultation-empty role="status" hidden>
+            No hay consultas registradas para la fecha seleccionada.
+        </p>
+        <nav class="clinical-history-pagination" aria-label="Paginación de consultas" data-consultation-pagination hidden>
+            <button type="button" class="btn btn-outline-primary btn-sm" data-consultation-page="previous" disabled>
+                <i class="fas fa-chevron-left mr-1" aria-hidden="true"></i>Anterior
+            </button>
+            <span class="clinical-history-pagination-status" aria-live="polite" data-page-status></span>
+            <button type="button" class="btn btn-outline-primary btn-sm" data-consultation-page="next" disabled>
+                Siguiente<i class="fas fa-chevron-right ml-1" aria-hidden="true"></i>
+            </button>
+        </nav>
     @endif
 </section>
