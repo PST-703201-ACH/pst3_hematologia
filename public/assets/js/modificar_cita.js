@@ -14,31 +14,31 @@ async function precargarCita(boton){
         const [apellido1R, apellido2R] = cita.apellidos_representante.split(" ");
         const cedulaPa = cita.consulta.paciente.persona.cedula.split("-");
 
-        document.getElementById('pacienteNombreRep1').value = nombre1P;
+        document.querySelector('input[name="pacienteNombreRep1"]').value = nombre1P;
         
         if (nombre2P) {
-            document.getElementById('pacienteNombreRep2').value = nombre2P;    
+            document.querySelector('input[name="pacienteNombreRep2"]').value = nombre2P;    
         }
 
-        document.getElementById('pacienteApellidoRep1').value = apellido1P;
+        document.querySelector('input[name="pacienteApellidoRep1"]').value = apellido1P;
         
         if (apellido2P) {
-            document.getElementById('pacienteApellidoRep2').value = apellido2P;
+            document.querySelector('input[name="pacienteApellidoRep1"]').value = apellido2P;
         }
 
-        document.getElementById('represNombreRep1').value = nombre1R;
+        document.querySelector('input[name="represNombreRep1"]').value = nombre1R;
         
         if (nombre2R) {
-            document.getElementById('represNombreRep2').value = nombre2R;
+            document.querySelector('input[name="represNombreRep2"]').value = nombre2R;
         }
 
-        document.getElementById('represApellidoRep1').value = apellido1R;
+        document.querySelector('input[name="represApellidoRep1"]').value = apellido1R;
         
         if (apellido2R) {
-            document.getElementById('represApellidoRep2').value = apellido2R;
+            document.querySelector('input[name="represApellidoRep2"]').value = apellido2R;
         }
 
-        document.getElementById('hcRep').value = cita.numero_hc;
+        document.querySelector('input[name="hcRep"]').value = cita.numero_hc;
         document.querySelector('select[name="nacPaRep"]').value = cedulaPa[0];
         document.querySelector('input[name="cedulaPaRep"]').value = cedulaPa[1];
 
@@ -49,7 +49,7 @@ async function precargarCita(boton){
         }
 }
 
-const inputFecha = document.getElementById('fechaCitaRep');
+const inputFecha = document.querySelector('input[name="fechaCitaRep"]');
 
 const hoy = new Date().toISOString().split('T')[0];
 
@@ -89,6 +89,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     const resultado = await respuesta.json();
 
                     if(resultado.status === "exito") {
+                        formulario.reset();
                         let alertaCita = `
                             <div class="alert alert-success alert-dismissible fade show" role="alert">
                                 <i class="icon fas fa-check"></i> 
@@ -104,9 +105,9 @@ document.addEventListener('DOMContentLoaded', function() {
                         
                         setTimeout(function (){
                             document.getElementById('alertaRepCita').innerHTML = "";
+                            $('#modalReprogramar').modal('hide');
                         }, 3000);
 
-                        formulario.reset();
                     }else if(resultado.status === "error") {
                         let alertaCita = `
                             <div class="alert alert-danger alert-dismissible fade show" role="alert">

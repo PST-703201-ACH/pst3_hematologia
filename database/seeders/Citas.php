@@ -83,7 +83,7 @@ class Citas extends Seeder
                 $persona = Persona::create([
                     "nombres"          => $nombresPaciente,
                     "apellidos"        => $apellidosPaciente,
-                    "fecha_nacimiento" => $fechaNacimientoPediatrica, // Edad ajustada aquí
+                    "fecha_nacimiento" => $fechaNacimientoPediatrica,
                     "sexo"             => $faker->randomElement(['Masculino', 'Femenino']),
                     "cedula"           => $cedula,
                     "telefono"         => $faker->numerify('04#########'),
@@ -114,17 +114,17 @@ class Citas extends Seeder
                     "tipo"          => 1,
                     "enfermedad_id" => $enfermedadId,
                     "fecha_hora"    => $fechaPasada1->format('Y-m-d H:i:s'),
-                    "peso"          => $faker->randomFloat(2, 18, 55), // Pesos más lógicos para niños de 6 a 17 años
-                    "talla"         => $faker->randomFloat(2, 110, 165), // Estaturas más lógicas para pediatría
+                    "peso"          => $faker->randomFloat(2, 18, 55),
+                    "talla"         => $faker->randomFloat(2, 110, 165),
                     "sc"            => $faker->randomFloat(2, 0.7, 1.6),
-                    "fc"            => $faker->numberBetween(70, 110), // Frecuencia cardíaca pediátrica
-                    "fr"            => $faker->numberBetween(16, 24), // Frecuencia respiratoria pediátrica
+                    "fc"            => $faker->numberBetween(70, 110),
+                    "fr"            => $faker->numberBetween(16, 24),
                     "ante_personal" => $faker->randomElement($antecedentesPer),
                     "ante_familiar" => $faker->randomElement($antecedentesFam),
                     "sintomas"      => $faker->randomElement($sintomasEs),
-                    "subjetivo"    => $faker->randomElement($subjetivoEs),
-                    "plan_trabajo" => $faker->randomElement($planEs),
-                    "proxima_cita" => Carbon::now()->subDays(2)->format('Y-m-d'),
+                    "subjetivo"     => $faker->randomElement($subjetivoEs),
+                    "plan_trabajo"  => $faker->randomElement($planEs),
+                    "proxima_cita"  => Carbon::now()->subDays(2)->format('Y-m-d'),
                     "status"        => 1,
                 ]);
 
@@ -139,7 +139,7 @@ class Citas extends Seeder
                 ]);
 
                 // =========================================================================
-                // PASO B: SEGUNDA CONSULTA (TIPO 2 - CONTROL "LIMPIO" / SIN COMPLETAR)
+                // PASO B: SEGUNDA CONSULTA (TIPO 2 - CONTROL CON DATOS BASE HEREDADOS)
                 // =========================================================================
                 if ($i <= 5) {
                     $fechaControl = Carbon::now()->subDays($faker->numberBetween(2, 5)); 
@@ -159,17 +159,20 @@ class Citas extends Seeder
                     "fecha_hora"    => $fechaControl->format('Y-m-d H:i:s'),
                     "status"        => $statusControl,
                     
-                    "peso"          => null,
-                    "talla"         => null,
-                    "sc"            => null,
-                    "fc"            => null,
-                    "fr"            => null,
-                    "ante_personal" => null,
-                    "ante_familiar" => null,
-                    "sintomas"      => null,
-                    "subjetivo"    => null,
-                    "plan_trabajo" => null,
-                    "proxima_cita" => null,
+                    // Datos heredados de la Consulta A ($consulta1)
+                    "peso"          => $consulta1->peso,
+                    "talla"         => $consulta1->talla,
+                    "sc"            => $consulta1->sc,
+                    "fc"            => $consulta1->fc,
+                    "fr"            => $consulta1->fr,
+                    "ante_personal" => $consulta1->ante_personal,
+                    "ante_familiar" => $consulta1->ante_familiar,
+                    "sintomas"      => $consulta1->sintomas,
+
+                    // Campos clínicos de evolución pendientes por llenar en consulta
+                    "subjetivo"     => null,
+                    "plan_trabajo"  => null,
+                    "proxima_cita"  => null,
                 ]);
 
                 Cita::create([
@@ -185,4 +188,3 @@ class Citas extends Seeder
         });
     }
 }
-                    

@@ -58,7 +58,7 @@
                 </section>
 
                 <section class="portal-context" id="portal-context">
-                    <h2 class="portal-section-title">Contexto y trayectoria</h2>
+                    <h2 class="portal-section-title">Trayectoria</h2>
                     <div class="portal-context-grid">
                         <article class="portal-info-card">
                             <div class="portal-info-icon">

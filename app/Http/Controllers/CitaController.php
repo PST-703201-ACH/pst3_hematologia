@@ -14,6 +14,8 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class CitaController extends Controller
 {
@@ -52,7 +54,7 @@ class CitaController extends Controller
         $cedulaExist = Persona::where('cedula', $cedulaEval)->exists();
 
         if ($cedulaExist) {
-            $errores['cedulaPaReg'] = "Este paciente ya esta registrado en el sistema";
+            $errores['cedulaPaReg'] = "Este paciente ya esta registrado en el sistema, agende su cita desde el listado de pacientes";
         }
 
         $fechaActual = new \DateTime();
@@ -89,8 +91,10 @@ class CitaController extends Controller
 
         $fechaAgendada = new \DateTime($request->fechaCita);
 
-        if ($fechaAgendada <= $fechaActual) {
-            $errores['fechaCitaReg'] = "La fecha debe ser después de la actual";
+        if ($request->fechaCita === null || trim($request->fechaCita) === '') {
+            $errores['fechaCita'] = "Debe seleccionar una fecha";
+        } else if ($fechaAgendada <= $fechaActual) {
+            $errores['fechaCita'] = "La fecha debe ser después de la actual";
         }
 
         if (!empty($errores)) {
@@ -208,15 +212,15 @@ class CitaController extends Controller
         }
 
         if (empty($request->pacienteApellidoRep1)) {
-            $errores['pacienteApellidoRep1'] = "Solo debe ingresar el segundo nombre";
+            $errores['pacienteApellidoRep1'] = "Solo debe ingresar el primer apellido";
         }
 
         if (empty($request->represNombreRep1)) {
-            $errores['represNombreRep1'] = "Solo debe ingresar el primer apellido";
+            $errores['represNombreRep1'] = "Solo debe ingresar el primer nombre";
         }
 
         if (empty($request->represApellidoRep1)) {
-            $errores['represApellidoRep1'] = "Solo debe ingresar el segundo apellido";
+            $errores['represApellidoRep1'] = "Solo debe ingresar el primer apellido";
         }
 
         if (empty($request->hcRep)) {
@@ -243,7 +247,9 @@ class CitaController extends Controller
 
         $fechaAgendada = new \DateTime($request->fechaCitaRep);
 
-        if ($fechaAgendada <= $fechaActual) {
+        if ($request->fechaCitaRepro === null || trim($request->fechaCitaRepro) === '') {
+            $errores['fechaCitaRepro'] = "Debe seleccionar una fecha";
+        } else if ($fechaAgendada <= $fechaActual) {
             $errores['fechaCitaRepro'] = "La fecha debe ser después de la actual";
         }
 
@@ -329,6 +335,225 @@ class CitaController extends Controller
 
             } else {
                 return response()->json(['status' => 'error', 'mensaje' => 'No se ha podido reprogramar la cita']);
+            }
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error', 
+                'mensaje' => 'Error de servidor o base de datos: '. $e->getMessage()
+            ]);
+        }
+    }
+
+    public function buscarPa(Request $request)
+    {
+        try {
+            DB::beginTransaction();
+
+            $errores = [];
+
+            if ($request->naciPaReag === null || trim($request->naciPaReag) === '') {
+                $errores['naciPaReag'] = "Complete esta informacion";
+            }
+
+            if ($request->cedulaPaReag === null || trim($request->cedulaPaReag) === '') {
+            $errores['cedulaPaReag'] = "Complete esta informacion";
+            } elseif (!ctype_digit($request->cedulaPaReag)) {
+                $errores['cedulaPaReag'] = "La cédula debe contener solo números";
+            } elseif (strlen($request->cedulaPaReag) < 7 || strlen($request->cedulaPaReag) > 8) {
+                $errores['cedulaPaReag'] = "La cédula debe tener entre 7 y 8 dígitos";
+            }
+
+            if (!empty($errores)) {
+                return response()->json([
+                    "status" => "errores",
+                    "errores" => $errores,
+                    "mensaje" => "Complete la informacion correctamente"
+                ]);
+                exit;
+            } else {
+
+                $cedula = $request->naciPaReag.'-'.$request->cedulaPaReag;
+
+                $paciente = Paciente::with(['persona', 'ultimaConsulta'])
+                    ->whereHas('persona', function ($query) use ($cedula) {
+                        $query->where('cedula', $cedula);
+                    })
+                    ->first();
+
+                $pacienteAlta = $paciente?->ultimaConsulta?->status === 2;
+
+                if (!$pacienteAlta) {
+                    return response()->json([
+                        'status' => 'error',
+                        'mensaje' => 'Este paciente tiene consultas sin completar'
+                    ]);
+                }
+
+
+                if ($paciente) {
+                    DB::commit();
+
+                    return response()->json([
+                        'status' => 'encontrado',
+                        'paciente' => $paciente
+                    ]);
+                } else {
+                    return response()->json([
+                        'status' => 'error',
+                        'mensaje' => 'El paciente no se encuentra registrado en el sistema, agende su cita desde una fecha en el calendario'
+                    ]);
+                }
+            }
+
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return response()->json([
+                'status' => 'error',
+                'mensaje' => 'Error de servidor o base de datos: '. $e->getMessage()
+            ]);
+        }
+    }
+
+    public function reagendar(Request $request)
+    {
+        $errores = [];
+
+        if (empty($request->pacienteNombreReag1)) {
+            $errores['pacienteNombreReag1'] = "Solo debe ingresar el primer nombre";
+        }
+
+        if (empty($request->pacienteApellidoReag1)) {
+            $errores['pacienteApellidoReag1'] = "Solo debe ingresar el primer apellido";
+        }
+
+        if (empty($request->represNombreReag1)) {
+            $errores['represNombreReag1'] = "Solo debe ingresar el primer nombre";
+        }
+
+        if (empty($request->represApellidoReag1)) {
+            $errores['represApellidoReag1'] = "Solo debe ingresar el primer apellido";
+        }
+
+        if (empty($request->hcReag)) {
+            $errores['hcReag'] = "Debe ingresar el Nº de historia clinica del nuevo paciente";
+        }
+
+        if (empty($request->fechaHoraReag)) {
+            $errores['fechaHoraReag'] = "Debe ingresar la hora para la cita";
+        }
+
+        if (empty($request->nacPaReag)) {
+            $errores['nacPaReag'] = "Complete esta informacion";
+        }
+
+        if ($request->cedPaReag === null || trim($request->cedPaReag) === '') {
+            $errores['cedPaReag'] = "Complete esta informacion";
+        } elseif (!ctype_digit($request->cedPaReag)) {
+            $errores['cedPaReag'] = "La cédula debe contener solo números";
+        } elseif (strlen($request->cedPaReag) < 7 || strlen($request->cedPaReag) > 8) {
+            $errores['cedPaReag'] = "La cédula debe tener entre 7 y 8 dígitos";
+        }
+
+        $hcExistente = Paciente::where('hc', $request->hcReag)->exists();
+
+        if ($hcExistente) {
+            $errores['hcReag'] = "Nº de historia clinica no disponible";
+        }
+
+        $fechaActual = new \DateTime();
+
+        $fechaAgendada = new \DateTime($request->fechaCitaReag);
+
+        if ($request->fechaCitaReag === null || trim($request->fechaCitaReag) === '') {
+            $errores['fechaCitaReag'] = "Debe seleccionar una fecha";
+        }
+        else if ($fechaAgendada <= $fechaActual) {
+            $errores['fechaCitaReag'] = "La fecha debe ser después de la actual";
+        }
+
+        if (!empty($errores)) {
+            return response()->json([
+                "status" => "errores",
+                "errores" => $errores
+            ]);
+            exit;
+        }
+
+        try {
+            $hc = $request->hcReag;
+            $paciente = $request->paCitaReag;
+
+            if (!empty($request->pacienteNombreReag2)) {
+                $nombres = $request->pacienteNombreReag1." ".$request->pacienteNombreReag2;
+            } else {
+                $nombres = $request->pacienteNombreReag1;
+            }
+
+            if (!empty($request->pacienteApellidoReag2)) {
+                $apellidos = $request->pacienteApellidoReag1." ".$request->pacienteApellidoReag2;
+            } else {
+                $apellidos = $request->pacienteApellidoReag1;
+            }
+
+
+            
+
+            $consulta = new Consulta();
+            $consulta->paciente_id = $paciente;
+            $consulta->status = 0;
+            $consulta->tipo = 1;
+            
+            if ($consulta->save()) {
+                $cita = new Cita();
+
+                if (!empty($request->pacienteNombreReag2)) {
+                    $cita->nombres_paciente = $request->pacienteNombreReag1." ".$request->pacienteNombreReag2;
+                } else {
+                    $cita->nombres_paciente = $request->pacienteNombreReag1;
+                }
+
+                if (!empty($request->pacienteApellidoReag2)) {
+                    $cita->apellidos_paciente = $request->pacienteApellidoReag1." ".$request->pacienteApellidoReag2;
+                } else {
+                    $cita->apellidos_paciente = $request->pacienteApellidoReag1;
+                }
+
+                if (!empty($request->represNombreReag2)) {
+                    $cita->nombres_representante = $request->represNombreReag1." ".$request->represNombreReag2;
+                } else {
+                    $cita->nombres_representante = $request->represNombreReag1;
+                }
+
+                if (!empty($request->represApellidoReag2)) {
+                    $cita->apellidos_representante = $request->represApellidoReag1." ".$request->represApellidoReag2;
+                } else {
+                    $cita->apellidos_representante = $request->represApellidoReag1;
+                }
+
+                $cita->numero_hc = $request->hcReag;
+                $cita->fecha_hora = $request->fechaCitaReag.' '.$request->fechaHoraReag.':00';
+                $cita->consulta_id = $consulta->consulta_id;
+
+                if ($cita->save()) {
+
+                    $usuario = $request->usuCitaReag;
+
+                    // Guardar para auditar
+                    $aud = new Auditoria;
+                    $aud->descripcion = 'Agendo una cita para una Primera Consulta a '.$cita->nombres_paciente.' '.$cita->apellidos_paciente;
+                    $aud->modulo = 'Citas';
+                    $aud->id_usuario = $usuario;
+                    $aud->accion = "Registro";
+
+                    if ($aud->save()) {
+                        return response()->json(['status' => 'exito', 'mensaje' => 'Cita agendada con exito']);
+                    }
+                    
+                } else {
+                    return response()->json(['status' => 'error', 'mensaje' => 'No se ha podido agendar la cita']);
+                }
             }
         } catch (\Exception $e) {
             return response()->json([

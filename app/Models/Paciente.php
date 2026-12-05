@@ -21,4 +21,10 @@ class Paciente extends Model
         return $this->hasMany(Consulta::class, 'paciente_id', 'paciente_id')
             ->orderByDesc('fecha_hora');
     }
-}
+
+    public function ultimaConsulta()
+    {
+        return $this->hasOne(Consulta::class, 'paciente_id', 'paciente_id')->latestOfMany('fecha_hora');
+    }
+
+    }

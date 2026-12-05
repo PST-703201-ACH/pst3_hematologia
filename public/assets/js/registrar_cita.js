@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     const resultado = await respuesta.json();
 
                     if(resultado.status === "exito") {
+                        formulario.reset();
                         let alertaCita = `
                             <div class="alert alert-success alert-dismissible fade show" role="alert">
                                 <i class="icon fas fa-check"></i> 
@@ -39,9 +40,9 @@ document.addEventListener('DOMContentLoaded', function() {
                         
                         setTimeout(function (){
                             document.getElementById('alertaRegCita').innerHTML = "";
-                        }, 3000);
+                        }, 2000);
+                        $('#modalCita').modal('hide');
 
-                        formulario.reset();
                     }else if(resultado.status === "error") {
                         let alertaCita = `
                             <div class="alert alert-danger alert-dismissible fade show" role="alert">

@@ -24,6 +24,8 @@ async function precargarEventos(){
 
         if (statusCon === 1) {
             status = "Cumplida";
+        } else if (statusCon === 2) {
+            status = "Alta";
         }
         const [nombre1P, nombre2P] = cita.nombres_paciente.split(" ");
         const [apellido1P, apellido2P] = cita.apellidos_paciente.split(" ");
@@ -58,7 +60,21 @@ var calendar = new FullCalendar.Calendar(calendarEl, {
 
     height: 'auto',
 
-    
+    customButtons: {
+        btnReAg: {
+          text: 'Agendar cita a paciente existente',
+          click: function() {
+            $('#pacienteModal').modal('show');
+          }
+        }
+    },
+
+    headerToolbar: {
+        left: 'prev,next today',
+        center: 'title',
+        right: 'btnReAg dayGridMonth,timeGridWeek,timeGridDay,listWeek'
+    },
+
     events: async function(info, successCallback, failureCallback) {
         try {
             const eventosCargados = await precargarEventos();
@@ -80,6 +96,8 @@ var calendar = new FullCalendar.Calendar(calendarEl, {
         elemento = `<button type="button" data-id="${id}" onclick="precargarCita(this);" class="fc-event-title badge badge-danger">${statusCita}</button>`;
     }
     else if (statusCita == "Cumplida") {
+        elemento = `<span class="fc-event-title badge badge-success">${statusCita}</span>`;
+    } else if (statusCita == "Alta") {
         elemento = `<span class="fc-event-title badge badge-success">${statusCita}</span>`;
     }
 
@@ -126,6 +144,7 @@ var calendar = new FullCalendar.Calendar(calendarEl, {
         formCita.show();
 
         campoHc.addEventListener('input', (hc) => {
+ 
             const valor = parseInt(hc.target.value, 10);
             if (isNaN(valor) || valor < 1) {
               hc.target.value = 1;

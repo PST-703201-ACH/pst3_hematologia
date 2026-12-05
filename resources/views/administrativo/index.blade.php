@@ -73,6 +73,7 @@
 <script src="{{ asset('assets/js/calendario.js') }}"></script>
 <script src="{{ asset('assets/js/registrar_cita.js') }}"></script>
 <script src="{{ asset('assets/js/modificar_cita.js') }}"></script>
+<script src="{{ asset('assets/js/reagendar_cita.js') }}"></script>
 
 @stack('scripts')
 </body>

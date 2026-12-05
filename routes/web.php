@@ -126,6 +126,8 @@ Route::get('/obtener-roles', [RolController::class, 'getRoles'])->name('roles.js
             Route::get('/citas/exportar/excel', 'exportarExcel')->name('citas.exportar.excel');
             Route::get('/precargar-cita/{id}', 'precargar');
             Route::post('/cita-rep', 'reprogramar')->name('cita.rep');
+            Route::post('/cita-paciente', 'buscarPa')->name('cita.paciente');
+            Route::post('/cita-reag', 'reagendar')->name('cita.reag');
         });
     });
 

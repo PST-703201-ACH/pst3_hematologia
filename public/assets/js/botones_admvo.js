@@ -14,6 +14,7 @@ document.getElementById('btnCitas').addEventListener('click', function(citas) {
     intercambiarVista('seccion-citas');
 
         calendar.render();
+        document.querySelector('.fc-btnReAg-button').classList.replace('btn-primary', 'btn-success');   
 
         setTimeout(function() {
         calendar.updateSize();
